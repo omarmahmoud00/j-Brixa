@@ -1,0 +1,85 @@
+<%- include('../partials/app-start', { pageClass: 'page--members' }) %>
+
+<div class="page-head">
+  <h1 class="page-title">Members</h1>
+  <span class="page-sub"><%= members.summary %></span>
+</div>
+
+<div class="narrow">
+  <section class="card card--pad invite">
+    <h2 class="card__title">Invite teammates</h2>
+    <form class="invite__form" data-invite>
+      <div class="field invite__emails">
+        <label class="field__label" for="invite-email">Email addresses</label>
+        <div class="token-input" data-token-input>
+          <% members.pendingInviteEmails.forEach(function (e) { %>
+            <span class="token"><%= e %><button type="button" aria-label="Remove <%= e %>" data-token-remove><%- icon('x', { size: 11, stroke: 2.2 }) %></button></span>
+          <% }) %>
+          <input id="invite-email" type="email" placeholder="Add another email" data-token-field>
+        </div>
+      </div>
+      <div class="field invite__role">
+        <label class="field__label" for="invite-role">Role</label>
+        <select id="invite-role" class="select"><option>Member</option><option>Admin</option></select>
+      </div>
+      <button type="submit" class="btn btn--primary invite__send">Send invite</button>
+    </form>
+    <div class="row invite__link">
+      <span class="muted small">Or share an invite link:</span>
+      <code class="code-chip"><%= members.inviteLink %></code>
+      <button type="button" class="btn btn--sm" data-copy="https://<%= members.inviteLink %>">Copy link</button>
+    </div>
+  </section>
+
+  <section class="card table-card">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Role</th><th>Projects</th><th>Joined</th><th class="num">Actions</th></tr></thead>
+      <tbody>
+        <% members.rows.forEach(function (m) { %>
+          <tr>
+            <td>
+              <div class="person">
+                <%- ui.avatar(m.person, 'md') %>
+                <span class="stack"><b><%= m.person.fullName %></b><span class="muted small"><%= m.invited || m.person.email %></span></span>
+              </div>
+            </td>
+            <td>
+              <% if (m.role === 'Owner') { %>
+                <span class="owner-pill"><%- icon('lock', { size: 11, stroke: 2.2 }) %>Owner</span>
+              <% } else { %>
+                <select class="select select--sm role-select" aria-label="Role for <%= m.person.fullName %>">
+                  <option<%= m.role === 'Admin' ? ' selected' : '' %>>Admin</option>
+                  <option<%= m.role === 'Member' ? ' selected' : '' %>>Member</option>
+                </select>
+              <% } %>
+            </td>
+            <td><%= m.projects %></td>
+            <td class="<%= m.pending ? 'accent-text' : '' %>"><%= m.joined %></td>
+            <td class="num">
+              <% if (m.pending) { %>
+                <button type="button" class="text-btn text-btn--accent">Resend</button>
+                <button type="button" class="text-btn text-btn--muted" style="margin-left:10px">Revoke</button>
+              <% } else if (m.role !== 'Owner') { %>
+                <button type="button" class="text-btn text-btn--danger">Remove</button>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <h2 class="h-sm section-gap">What each role can do</h2>
+  <div class="roles">
+    <% members.roles.forEach(function (r) { %>
+      <div class="card role-card">
+        <span class="badge badge--<%= r.tone === 'dark' ? 'dark' : r.tone %>"><%= r.name %></span>
+        <ul class="ticks">
+          <% r.can.forEach(function (c) { %><li><%- icon('check', { size: 13, stroke: 2.2 }) %><%= c %></li><% }) %>
+        </ul>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('../partials/app-end') %>

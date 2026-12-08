@@ -1,0 +1,62 @@
+<%- include('../partials/app-start', { pageClass: 'page--roadmap' }) %>
+<%
+  const total = roadmap.totalDays;
+  const pct = function (day) { return Math.max(0, Math.min(100, day / total * 100)); };
+  let offset = 0;
+%>
+
+<div class="page-head">
+  <h1 class="page-title">Roadmap</h1>
+  <span class="page-sub"><%= roadmap.subtitle %></span>
+  <div class="page-head__actions">
+    <div class="segmented" role="group" aria-label="Zoom" data-segmented>
+      <button type="button" class="segmented__item">Weeks</button>
+      <button type="button" class="segmented__item is-active">Months</button>
+      <button type="button" class="segmented__item">Quarters</button>
+    </div>
+  </div>
+</div>
+
+<section class="card gantt">
+  <div class="gantt__head">
+    <div class="gantt__epic-col">Epic</div>
+    <div class="gantt__months">
+      <% roadmap.months.forEach(function (m) { %>
+        <div class="gantt__month" style="left: <%= pct(offset) %>%; width: <%= m.days / total * 100 %>%"><%= m.name %></div>
+        <% offset += m.days; %>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="gantt__body">
+    <% offset = 0; %>
+    <div class="gantt__grid" aria-hidden="true">
+      <% roadmap.months.forEach(function (m, i) { if (i > 0) { %><span style="left: <%= pct(offset) %>%"></span><% } offset += m.days; }) %>
+      <div class="gantt__today" style="left: <%= pct(roadmap.today) %>%"><span>Today</span></div>
+    </div>
+
+    <% roadmap.rows.forEach(function (r) { const left = pct(r.start), right = pct(r.end + 1); %>
+      <div class="gantt__row">
+        <div class="gantt__epic-col c-<%= r.epic.color %>">
+          <span class="dot"></span>
+          <span class="stack"><b><%= r.epic.name %></b><span class="muted small"><%= r.progress %></span></span>
+        </div>
+        <div class="gantt__track">
+          <div class="gantt__bar c-<%= r.epic.color %>" style="left: <%= left %>%; width: <%= right - left %>%" title="<%= r.epic.name %>: <%= r.label %>">
+            <span class="gantt__label"><%= r.label %></span>
+            <% if (r.blocked) { %><span class="badge badge--red"><%= r.blocked %> blocked</span><% } %>
+            <span class="gantt__done" style="width: <%= r.pct %>%"></span>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<div class="legend">
+  <span class="row"><span class="legend__planned"></span>Planned dates</span>
+  <span class="row"><span class="legend__done"></span>Share of issues done</span>
+  <span class="row"><span class="badge badge--red">1 blocked</span>Has a blocked issue</span>
+</div>
+
+<%- include('../partials/app-end') %>

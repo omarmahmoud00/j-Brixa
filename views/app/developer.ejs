@@ -1,0 +1,86 @@
+<%- include('../partials/app-start', { pageClass: 'page--developer' }) %>
+
+<div class="page-head">
+  <h1 class="page-title">Developer</h1>
+  <span class="page-sub">Connect your own tools to J-Brixa</span>
+</div>
+
+<div class="banner banner--success key-banner" data-key-banner>
+  <%- icon('check', { size: 15, stroke: 2.4, cls: 'success-text' }) %>
+  <span><b>Key "<%= developer.newKey.name %>" created.</b> <span class="muted">Copy it now — you won't see it again.</span></span>
+  <code class="code-chip code-chip--white"><%= developer.newKey.secret %></code>
+  <button type="button" class="btn btn--success btn--sm" data-copy="<%= developer.newKey.secret %>">Copy</button>
+</div>
+
+<div class="split split--side-300">
+  <div class="side-stack">
+    <section class="card">
+      <header class="card__header">
+        <h2 class="card__title">API keys</h2>
+        <span class="muted small">Each key only does what its permissions allow</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--primary btn--sm-md">Create API key</button>
+      </header>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Permissions</th><th>Owner</th><th>Usage today</th><th></th></tr></thead>
+        <tbody>
+          <% developer.keys.forEach(function (k) { const tone = k.usage >= 80 ? 'red' : (k.usage >= 50 ? 'orange' : 'orange'); %>
+            <tr>
+              <td><div class="strong"><%= k.name %></div><div class="mono muted small"><%= k.masked %></div></td>
+              <td><div class="labels"><% k.scopes.forEach(function (s) { %><span class="scope"><%= s %></span><% }) %></div></td>
+              <td><%= k.owner %></td>
+              <td>
+                <div class="usage"><span class="progress usage__bar<%= k.usage >= 80 ? ' usage__bar--hot' : '' %>"><span style="width: <%= k.usage %>%"></span></span></div>
+                <div class="muted small"><%= k.usage %>% of its limit</div>
+              </td>
+              <td class="num"><button type="button" class="text-btn text-btn--danger">Revoke</button></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <header class="card__header">
+        <h2 class="card__title">Webhooks</h2>
+        <span class="muted small">We send a POST when issues change</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--sm-md">Add endpoint</button>
+      </header>
+      <ul class="hooks">
+        <% developer.webhooks.forEach(function (w, i) { %>
+          <li class="hooks__row">
+            <div class="stack" style="gap:6px">
+              <span class="mono"><%= w.url %></span>
+              <div class="labels"><% w.events.forEach(function (e) { %><span class="label mono"><%= e %></span><% }) %></div>
+            </div>
+            <span class="spacer"></span>
+            <span class="health <%= w.ok ? 'health--ok' : 'health--bad' %>"><span class="dot dot--round"></span><%= w.health %></span>
+            <%- ui.toggle('hook-' + i, w.on, 'Enable ' + w.url) %>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  </div>
+
+  <div class="side-stack">
+    <section class="card">
+      <header class="card__header"><h2 class="card__title">Recent deliveries</h2></header>
+      <ul class="deliveries">
+        <% developer.deliveries.forEach(function (d) { %>
+          <li><span class="code-badge <%= d.code >= 400 ? 'code-badge--bad' : '' %>"><%= d.code %></span><span class="mono"><%= d.event %></span><span class="spacer"></span><span class="muted small"><%= d.when %></span></li>
+        <% }) %>
+      </ul>
+    </section>
+
+    <section class="card card--dark plan-card">
+      <h2 class="card__title"><%= developer.plan.name %></h2>
+      <dl class="plan-card__list">
+        <% developer.plan.limits.forEach(function (l) { %><div><dt><%= l[0] %></dt><dd><%= l[1] %> of <%= l[2] %></dd></div><% }) %>
+      </dl>
+      <a class="link plan-card__link" href="#">See plans</a>
+    </section>
+  </div>
+</div>
+
+<%- include('../partials/app-end') %>

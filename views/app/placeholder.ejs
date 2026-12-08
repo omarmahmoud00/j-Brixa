@@ -1,0 +1,12 @@
+<%- include('../partials/app-start', { pageClass: 'page--placeholder' }) %>
+
+<div class="page-head"><h1 class="page-title"><%= placeholder.name %></h1></div>
+
+<section class="card placeholder">
+  <span class="placeholder__icon"><%- icon('layers', { size: 20 }) %></span>
+  <h2 class="h-md">This screen isn't designed yet</h2>
+  <p class="muted"><%= placeholder.blurb %></p>
+  <p class="muted small">Its frame in the Figma file is still empty. The route and layout are ready — drop the content into <code>views/app/placeholder.ejs</code> or give it its own view.</p>
+</section>
+
+<%- include('../partials/app-end') %>

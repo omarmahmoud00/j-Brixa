@@ -1,0 +1,62 @@
+<%
+  const navMain = [
+    { key: 'home', label: 'Home', icon: 'home', href: '/home' },
+    { key: 'board', label: 'Board', icon: 'board', href: '/board' },
+    { key: 'backlog', label: 'Backlog', icon: 'backlog', href: '/backlog' },
+    { key: 'issues', label: 'Issues', icon: 'issues', href: '/issues' },
+    { key: 'roadmap', label: 'Roadmap', icon: 'roadmap', href: '/roadmap' },
+    { key: 'agents', label: 'Agents', icon: 'agents', href: '/agents', count: 5 },
+  ];
+  const navOrg = [
+    { key: 'members', label: 'Members', icon: 'users', href: '/members' },
+    { key: 'security', label: 'Security and audit', icon: 'shield', href: '/settings/security' },
+    { key: 'developer', label: 'Developer', icon: 'code', href: '/settings/developer' },
+    { key: 'agent-controls', label: 'AI agent controls', icon: 'sliders', href: '/settings/agents' },
+    { key: 'sso', label: 'SSO and domain', icon: 'globe', href: '/settings/sso' },
+  ];
+%>
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <button type="button" class="org-switcher" aria-label="Switch organization">
+    <svg class="logo__mark" width="22" height="20" viewBox="0 0 20 18" aria-hidden="true">
+      <rect x="4" y="0" width="9" height="7.5" rx="1.6" fill="#18181b"/>
+      <rect x="0" y="10" width="9" height="8" rx="1.6" fill="#c2410c"/>
+      <rect x="11" y="10" width="9" height="8" rx="1.6" fill="#18181b"/>
+    </svg>
+    <span class="stack">
+      <span class="org-switcher__name"><%= org.name %></span>
+      <span class="org-switcher__host"><%= org.host %></span>
+    </span>
+    <%- icon('chevrons-up-down', { size: 14 }) %>
+  </button>
+
+  <nav class="nav">
+    <% navMain.forEach(function (item) { %>
+      <a class="nav__item<%= active === item.key ? ' is-active' : '' %>" href="<%= item.href %>"<%= active === item.key ? ' aria-current=page' : '' %>>
+        <%- icon(item.icon) %><span><%= item.label %></span>
+        <% if (item.count) { %><span class="badge badge--count"><%= item.count %></span><% } %>
+      </a>
+    <% }) %>
+
+    <div class="nav__section">Projects</div>
+    <% projects.forEach(function (p) { %>
+      <a class="nav__item nav__item--project" href="/board">
+        <%- ui.projectChip(p.key, p.active) %><span><%= p.name %></span>
+      </a>
+    <% }) %>
+
+    <div class="nav__section">Organization</div>
+    <% navOrg.forEach(function (item) { %>
+      <a class="nav__item<%= active === item.key ? ' is-active' : '' %>" href="<%= item.href %>"<%= active === item.key ? ' aria-current=page' : '' %>>
+        <%- icon(item.icon) %><span><%= item.label %></span>
+      </a>
+    <% }) %>
+  </nav>
+
+  <a class="sidebar__footer" href="/account/notifications">
+    <%- ui.avatar(user, 'md') %>
+    <span class="stack">
+      <span class="sidebar__user-name"><%= user.name %></span>
+      <span class="sidebar__user-role"><%= user.role %></span>
+    </span>
+  </a>
+</aside>

@@ -1,0 +1,80 @@
+<%- include('../partials/app-start', { pageClass: 'page--board' }) %>
+
+<div class="page-head">
+  <h1 class="page-title"><%= board.project.name %></h1>
+  <span class="badge badge--dark mono"><%= board.project.key %></span>
+  <div class="avatar-stack">
+    <% board.team.forEach(function (p) { %><%- ui.avatar(p, 'sm') %><% }) %>
+  </div>
+  <div class="page-head__actions">
+    <div class="segmented" role="group" aria-label="View">
+      <a class="segmented__item is-active" href="/board" aria-current="page">Board</a>
+      <a class="segmented__item" href="/issues">List</a>
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <label class="toolbar__search">
+    <%- icon('search', { size: 13 }) %>
+    <input type="search" placeholder="Filter this board" data-board-filter aria-label="Filter this board">
+  </label>
+  <button type="button" class="chip">Type: All</button>
+  <button type="button" class="chip is-active" data-toggle-active>Priority: High +1</button>
+  <button type="button" class="chip">Assignee</button>
+  <button type="button" class="chip">Labels</button>
+  <button type="button" class="chip">Due date</button>
+  <span class="toolbar__sort">Sort: <b>Priority</b></span>
+</div>
+
+<div class="epic-progress">
+  <% board.epicProgress.forEach(function (e) { const pct = Math.round(e.done / e.total * 100); %>
+    <div class="epic-progress__item c-<%= e.epic.color %>">
+      <div class="row">
+        <span class="dot"></span>
+        <span class="epic-progress__name"><%= e.epic.name %></span>
+        <span class="spacer"></span>
+        <span class="muted small"><%= e.done %> of <%= e.total %> done</span>
+      </div>
+      <div class="progress"><span style="width: <%= pct %>%"></span></div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="board" data-board>
+  <% board.columns.forEach(function (col) { %>
+    <section class="board-col" data-column="<%= col.id %>">
+      <header class="board-col__head">
+        <span class="status-dot status-dot--<%= col.dot %>"></span>
+        <h2 class="board-col__title"><%= col.title %></h2>
+        <span class="board-col__count" data-count><%= col.cards.length %></span>
+        <button type="button" class="icon-btn icon-btn--sm" aria-label="Add issue to <%= col.title %>"><%- icon('plus', { size: 14 }) %></button>
+      </header>
+      <div class="board-col__cards" data-dropzone>
+        <% col.cards.forEach(function (c) { %>
+          <article class="bcard" draggable="true" data-card data-search-text="<%= (c.key + ' ' + c.title + ' ' + c.labels.join(' ')).toLowerCase() %>">
+            <div class="bcard__top">
+              <%- ui.type(c.type) %><%- ui.key(c.key) %>
+              <span class="spacer"></span>
+              <%- ui.priority(c.priority) %>
+            </div>
+            <a class="bcard__title" href="<%= c.href || '#' %>"><%= c.title %></a>
+            <div class="labels"><% c.labels.forEach(function (l) { %><%- ui.label(l) %><% }) %></div>
+            <div class="bcard__foot">
+              <%- ui.epic(c.epic, { small: true }) %>
+              <span class="spacer"></span>
+              <% if (c.severity) { %><span class="bcard__meta danger-text"><%= c.severity %></span><% } %>
+              <% if (c.points) { %><span class="bcard__meta"><%= c.points %> pts</span><% } %>
+              <% if (c.due) { %><span class="bcard__meta"><%= c.due %></span><% } %>
+              <% if (c.doneOn) { %><span class="bcard__meta"><%= c.doneOn %></span><% } %>
+              <%- ui.avatar(c.assignee, 'xs') %>
+            </div>
+          </article>
+        <% }) %>
+        <div class="drop-hint" aria-hidden="true">Drop to move to <%= col.title %></div>
+      </div>
+    </section>
+  <% }) %>
+</div>
+
+<%- include('../partials/app-end') %>

@@ -1,0 +1,61 @@
+<%- include('../partials/app-start', { pageClass: 'page--account' }) %>
+
+<div class="page-head"><h1 class="page-title">Your account</h1></div>
+
+<div class="narrow narrow--md" data-tabs>
+  <div class="tabs page-tabs" role="tablist">
+    <button type="button" class="tab" role="tab" data-tab="profile">Profile</button>
+    <button type="button" class="tab is-active" role="tab" data-tab="notifications">Notifications</button>
+    <button type="button" class="tab" role="tab" data-tab="connected">Connected accounts</button>
+  </div>
+
+  <div class="tab-panel" data-panel="profile" hidden>
+    <section class="card card--pad profile-card">
+      <div class="row" style="gap:14px">
+        <%- ui.avatar(user, 'lg') %>
+        <div class="stack"><b><%= user.fullName %></b><span class="muted small"><%= user.email %></span></div>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--sm">Change photo</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label class="field__label" for="p-name">Name</label><input id="p-name" class="input" value="<%= user.fullName %>"></div>
+        <div class="field"><label class="field__label" for="p-title">Job title</label><input id="p-title" class="input" placeholder="e.g. Engineering lead"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn--primary" data-toast-msg="Profile saved">Save changes</button></div>
+    </section>
+  </div>
+
+  <div class="tab-panel account-grid" data-panel="notifications">
+    <section class="card">
+      <header class="card__header">
+        <div><h2 class="card__title">What you're notified about</h2><p class="card__subtitle">Choose where each notification goes.</p></div>
+      </header>
+      <table class="table notif-table">
+        <thead><tr><th>Event</th><th class="center">In app</th><th class="center">Email</th></tr></thead>
+        <tbody>
+          <% account.events.forEach(function (e, i) { %>
+            <tr>
+              <td><div class="strong"><%= e.name %></div><div class="muted small"><%= e.hint %></div></td>
+              <td class="center"><%- ui.toggle('inapp-' + i, e.inApp, e.name + ' in app') %></td>
+              <td class="center"><%- ui.toggle('email-' + i, e.email, e.name + ' by email') %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <div class="notif-prefs">
+        <div class="field"><label class="field__label" for="digest">Daily digest email</label>
+          <select id="digest" class="select"><% account.digestOptions.forEach(function (o) { %><option><%= o %></option><% }) %></select></div>
+        <div class="field"><label class="field__label" for="reminders">Due-date reminders</label>
+          <select id="reminders" class="select"><% account.reminderOptions.forEach(function (o) { %><option><%= o %></option><% }) %></select></div>
+      </div>
+    </section>
+
+    <%- include('../partials/connected-accounts', { account: account }) %>
+  </div>
+
+  <div class="tab-panel" data-panel="connected" hidden>
+    <div style="max-width: 460px"><%- include('../partials/connected-accounts', { account: account }) %></div>
+  </div>
+</div>
+
+<%- include('../partials/app-end') %>

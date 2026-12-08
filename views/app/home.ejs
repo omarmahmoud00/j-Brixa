@@ -1,0 +1,57 @@
+<%- include('../partials/app-start', { pageClass: 'page--home' }) %>
+
+<div class="page-head page-head--stack">
+  <h1 class="page-title"><%= dashboard.greeting %></h1>
+  <p class="page-sub"><%= dashboard.subline %></p>
+</div>
+
+<div class="stats">
+  <% dashboard.stats.forEach(function (s) { %>
+    <div class="card stat">
+      <div class="stat__label"><span class="status-dot status-dot--<%= s.dot %>"></span><%= s.label %></div>
+      <div class="stat__value<%= s.danger ? ' danger-text' : '' %>"><%= s.value %></div>
+      <div class="stat__note"><%= s.note %></div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="home-grid">
+  <section class="card">
+    <header class="card__header card__header--border">
+      <h2 class="card__title">My open issues</h2>
+      <span class="muted small">sorted by due date</span>
+      <span class="spacer"></span>
+      <a class="link small" href="/issues">View all</a>
+    </header>
+    <ul class="issue-rows">
+      <% dashboard.myIssues.forEach(function (i) { %>
+        <li>
+          <a class="issue-row" href="<%= i.href || '#' %>">
+            <%- ui.type(i.type) %>
+            <span class="issue-row__key"><%- ui.key(i.key) %></span>
+            <span class="issue-row__title"><%= i.title %></span>
+            <%- ui.status(i.status) %>
+            <span class="issue-row__due<%= i.overdue ? ' danger-text' : '' %>"><%= i.due %></span>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section class="card">
+    <header class="card__header card__header--border"><h2 class="card__title">Recent activity</h2></header>
+    <ul class="feed feed--padded">
+      <% dashboard.activity.forEach(function (a) { %>
+        <li class="feed__item feed__item--top">
+          <%- ui.avatar(a.who, 'sm') %>
+          <div>
+            <div class="feed__text"><%- a.html %></div>
+            <div class="muted small"><%= a.when %></div>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+</div>
+
+<%- include('../partials/app-end') %>

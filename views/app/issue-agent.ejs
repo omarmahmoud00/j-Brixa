@@ -1,0 +1,82 @@
+<%- include('../partials/app-start', { pageClass: 'page--issue' }) %>
+<% const ag = issue.agent; %>
+
+<div class="issue-layout issue-layout--wide-side">
+  <article class="card issue-main">
+    <div class="issue-crumb"><%- ui.type(issue.type) %><%- ui.key(issue.key) %></div>
+    <h1 class="issue-title"><%= issue.title %></h1>
+    <div class="row issue-people">
+      <span class="muted">Assignee</span>
+      <span class="agent-chip"><%- ui.avatar(issue.assignee, 'xs') %><%= issue.assignee.name %><span class="ai-tag">AI</span></span>
+      <span class="muted">Owner</span>
+      <span class="row" style="gap:6px"><%- ui.avatar(issue.owner, 'xs') %><b><%= issue.owner.name %></b></span>
+    </div>
+
+    <section class="agent-status">
+      <div class="row">
+        <b>Agent status</b>
+        <span class="live"><span class="live__dot"></span>Live</span>
+        <span class="spacer"></span>
+        <span class="muted small"><%= ag.started %></span>
+      </div>
+      <ol class="steps">
+        <% ag.steps.forEach(function (s) { %>
+          <li class="step step--<%= s.state %>">
+            <span class="step__bar"></span>
+            <span class="step__label">
+              <span class="step__icon"><% if (s.state === 'done') { %><%- icon('check', { size: 10, stroke: 3 }) %><% } %></span>
+              <%= s.label %>
+            </span>
+          </li>
+        <% }) %>
+      </ol>
+    </section>
+
+    <section class="issue-section">
+      <h2 class="h-sm">Conversation</h2>
+      <ul class="comments conversation">
+        <% issue.conversation.forEach(function (c) { %>
+          <li class="comment<%= c.agent ? ' comment--agent' : '' %>">
+            <%- ui.avatar(c.author, 'sm') %>
+            <div class="comment__content">
+              <div class="comment__head"><b><%= c.author.name %></b><% if (c.agent) { %><span class="ai-tag">AI</span><% } %> <span class="muted"><%= c.when %></span></div>
+              <p class="comment__body"><%= c.body %></p>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+      <form class="composer composer--inline" data-composer>
+        <%- ui.avatar(user, 'sm') %>
+        <div class="composer__box composer__box--row">
+          <input class="composer__input" placeholder="Reply to Claude to ask for changes…" aria-label="Reply to the agent">
+          <button type="submit" class="btn btn--primary btn--sm">Send</button>
+        </div>
+      </form>
+    </section>
+  </article>
+
+  <aside class="issue-side">
+    <section class="card card--dark pr-dark">
+      <h2 class="details__title">Pull request</h2>
+      <div class="row"><span class="badge badge--green">Open</span><b>#<%= issue.pr.number %> <%= issue.pr.title %></b></div>
+      <div class="pr-dark__checks"><%- icon('check', { size: 13, stroke: 2.4 }) %><%= issue.pr.checks %></div>
+      <a class="btn btn--block pr-dark__cta" href="#">Review pull request</a>
+      <p class="pr-dark__note"><%- icon('lock', { size: 12 }) %>Agents can't merge their own work. <%= issue.owner.name %> approves before it ships.</p>
+    </section>
+
+    <section class="card details">
+      <h2 class="details__title">What <%= issue.assignee.name %> did</h2>
+      <ol class="timeline">
+        <% issue.timeline.forEach(function (t) { %>
+          <li class="timeline__item timeline__item--<%= t.tone %>">
+            <span class="timeline__dot"></span>
+            <div><div><%- t.text %></div><div class="muted small"><%= t.when %></div></div>
+          </li>
+        <% }) %>
+      </ol>
+      <p class="details__meta">Every agent action is also in the audit log.</p>
+    </section>
+  </aside>
+</div>
+
+<%- include('../partials/app-end') %>

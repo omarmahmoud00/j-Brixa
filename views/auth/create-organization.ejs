@@ -1,0 +1,54 @@
+<%- include('../partials/head', { styles: ['auth'] }) %>
+<body class="auth-steps-page">
+<header class="auth-header">
+  <%- include('../partials/logo') %>
+  <ol class="stepper" aria-label="Sign-up progress">
+    <li class="stepper__step is-done"><span class="stepper__num"><%- icon('check', { size: 11, stroke: 3 }) %></span>Account</li>
+    <li class="stepper__line is-done" aria-hidden="true"></li>
+    <li class="stepper__step is-current" aria-current="step"><span class="stepper__num">2</span>Organization</li>
+    <li class="stepper__line" aria-hidden="true"></li>
+    <li class="stepper__step"><span class="stepper__num">3</span>Invite your team</li>
+  </ol>
+  <span class="auth-header__email"><%= email %></span>
+</header>
+
+<main class="org-setup">
+  <section class="card org-card">
+    <h1 class="auth-title">Create your organization</h1>
+    <p class="auth-sub">Your team’s work lives here. You’ll be its Owner and can invite others next.</p>
+
+    <form method="post" action="/sign-up/organization" data-org-form novalidate>
+      <div class="field">
+        <label class="field__label" for="org-name">Organization name</label>
+        <input class="input" id="org-name" name="name" value="<%= name %>" autocomplete="organization" data-org-name required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="subdomain">Subdomain</label>
+        <div class="input-group">
+          <input class="input input--mono-plain" id="subdomain" name="subdomain" value="<%= subdomain %>" autocomplete="off" spellcheck="false" data-subdomain required>
+          <span class="input-group__addon">.j-brixa.com</span>
+        </div>
+        <p class="subdomain-status is-ok" data-subdomain-status role="status">
+          <span class="subdomain-status__icon"><%- icon('check', { size: 10, stroke: 3 }) %></span>
+          <span data-subdomain-text><%= subdomain %>.j-brixa.com is available</span>
+        </p>
+        <p class="field__hint">Reserved names such as admin, www and api are blocked.</p>
+      </div>
+      <button type="submit" class="btn btn--primary btn--block btn--lg-ish org-card__submit">Create organization</button>
+    </form>
+    <p class="auth-foot auth-foot--left">Invited to an existing one? <a class="link" href="/sign-in">Open your organizations</a></p>
+  </section>
+
+  <aside class="card card--dark org-aside">
+    <div class="eyebrow">Your team’s address</div>
+    <div class="org-aside__address"><%- icon('lock', { size: 12 }) %><b data-preview-sub><%= subdomain %></b><span>.j-brixa.com</span></div>
+    <ul class="org-aside__list">
+      <li><span class="org-aside__icon"><%- icon('shield', { size: 12 }) %></span>Each organization sees only its own data.</li>
+      <li><span class="org-aside__icon"><%- icon('arrow-right', { size: 12 }) %></span>After sign-in, members land straight on this address.</li>
+      <li><span class="org-aside__icon"><%- icon('chevrons-up-down', { size: 12 }) %></span>Belong to more than one? Switch from the sidebar.</li>
+    </ul>
+  </aside>
+</main>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

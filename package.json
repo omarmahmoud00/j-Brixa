@@ -1,0 +1,19 @@
+{
+  "name": "j-brixa",
+  "version": "0.1.0",
+  "description": "J-Brixa front-end UI (Express + EJS), built from the J-Brixa Figma design",
+  "main": "src/mount.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.22.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

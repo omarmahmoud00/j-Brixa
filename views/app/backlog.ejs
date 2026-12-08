@@ -1,0 +1,110 @@
+<%- include('../partials/app-start', { pageClass: 'page--backlog' }) %>
+<% const s = backlog.activeSprint, n = backlog.nextSprint, b = backlog.backlog; %>
+
+<div class="page-head">
+  <h1 class="page-title">Backlog</h1>
+  <span class="page-sub">Drag issues into a sprint to plan it</span>
+  <div class="page-head__actions"><button type="button" class="btn">Create sprint</button></div>
+</div>
+
+<div class="backlog-layout" data-backlog>
+  <aside class="card epics-panel" data-epics-panel>
+    <div class="row epics-panel__head">
+      <h2 class="card__title">Epics</h2>
+      <span class="spacer"></span>
+      <button type="button" class="icon-btn icon-btn--sm" data-epics-collapse aria-label="Collapse epics panel"><%- icon('chevron-left', { size: 14 }) %></button>
+    </div>
+    <ul class="epics-list">
+      <% backlog.epics.forEach(function (e, i) { %>
+        <% if (e.all) { %>
+          <li><button type="button" class="epics-list__item is-active"><span><%= e.name %></span><span><%= e.count %></span></button></li>
+        <% } else { %>
+          <li>
+            <button type="button" class="epics-list__item c-<%= e.epic.color %>">
+              <span class="row" style="gap:8px"><span class="dot"></span><%= e.epic.name %></span>
+              <span class="muted"><%= e.done %> of <%= e.total %></span>
+              <span class="progress"><span style="width: <%= Math.round(e.done / e.total * 100) %>%"></span></span>
+            </button>
+          </li>
+        <% } %>
+      <% }) %>
+    </ul>
+  </aside>
+
+  <div class="sprints">
+    <!-- Active sprint -->
+    <section class="card sprint">
+      <header class="sprint__head">
+        <h2 class="sprint__name"><%= s.name %></h2>
+        <span class="badge badge--blue"><%= s.state %></span>
+        <span class="muted small"><%= s.dates %> · <%= s.summary %></span>
+        <span class="spacer"></span>
+        <div class="dropdown" data-dropdown>
+          <button type="button" class="btn btn--dark btn--sm-md" data-dropdown-toggle aria-haspopup="true" aria-expanded="false">Complete sprint</button>
+          <form class="dropdown__menu popover complete-pop" data-dropdown-menu hidden>
+            <b><%= s.unfinished %> issues aren't done</b>
+            <p class="muted small">Move unfinished issues to:</p>
+            <label class="radio"><input type="radio" name="moveTo" value="next" checked> <%= n.name %></label>
+            <label class="radio"><input type="radio" name="moveTo" value="backlog"> Backlog</label>
+            <div class="row complete-pop__actions">
+              <button type="button" class="btn btn--ghost btn--sm" data-dropdown-close>Cancel</button>
+              <button type="button" class="btn btn--primary btn--sm" data-dropdown-close data-toast-msg="<%= s.name %> completed">Complete sprint</button>
+            </div>
+          </form>
+        </div>
+      </header>
+      <div class="sprint__goal"><b>Goal:</b> <%= s.goal %></div>
+      <ul class="blist" data-sortable>
+        <% s.issues.forEach(function (i) { %>
+          <li class="blist__row" draggable="true" data-row>
+            <span class="blist__grip"><%- icon('grip', { size: 14 }) %></span>
+            <%- ui.type(i.type) %><%- ui.key(i.key, i.href) %>
+            <a class="blist__title" href="<%= i.href || '#' %>"><%= i.title %></a>
+            <span class="spacer"></span>
+            <%- ui.epic(i.epic, { small: true }) %>
+            <%- ui.status(i.status) %>
+            <span class="blist__pts"><%= i.points %></span>
+            <%- ui.avatar(i.assignee, 'xs') %>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+
+    <!-- Planned sprint (collapsed) -->
+    <section class="card sprint sprint--collapsed">
+      <header class="sprint__head">
+        <%- icon('chevron-right', { size: 14, cls: 'muted' }) %>
+        <h2 class="sprint__name"><%= n.name %></h2>
+        <span class="badge badge--gray"><%= n.state %></span>
+        <span class="muted small"><%= n.dates %> · <%= n.summary %></span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--sm-md">Start sprint</button>
+      </header>
+    </section>
+
+    <!-- Backlog -->
+    <section class="card sprint">
+      <header class="sprint__head">
+        <h2 class="sprint__name">Backlog</h2>
+        <span class="muted small"><%= b.count %> issues</span>
+        <span class="spacer"></span>
+        <button type="button" class="text-btn text-btn--accent"><%- icon('plus', { size: 12, stroke: 2.2 }) %> Create issue</button>
+      </header>
+      <ul class="blist" data-sortable>
+        <% b.issues.forEach(function (i) { %>
+          <li class="blist__row" draggable="true" data-row>
+            <span class="blist__grip"><%- icon('grip', { size: 14 }) %></span>
+            <%- ui.type(i.type) %><%- ui.key(i.key) %>
+            <a class="blist__title" href="#"><%= i.title %></a>
+            <span class="spacer"></span>
+            <%- ui.epic(i.epic, { small: true }) %>
+            <span class="blist__pts"><%= i.points %></span>
+            <%- ui.avatar(i.assignee, 'xs') %>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<%- include('../partials/app-end') %>

@@ -1,0 +1,234 @@
+<%- include('../partials/head', { styles: ['pages', 'landing'] }) %>
+<body class="landing">
+
+<header class="lp-nav">
+  <div class="lp-wrap lp-nav__inner">
+    <%- include('../partials/logo') %>
+    <nav class="lp-nav__links" aria-label="Sections">
+      <a href="#phases">Features</a>
+      <a href="#github">GitHub</a>
+      <a href="#agents">AI agents</a>
+      <a href="#governance">Security</a>
+    </nav>
+    <div class="lp-nav__actions">
+      <a class="btn btn--ghost" href="/sign-in">Sign in</a>
+      <a class="btn btn--primary" href="/sign-up/organization">Create your organization</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="lp-hero">
+    <div class="lp-wrap lp-hero__grid">
+      <div class="lp-hero__copy">
+        <div class="eyebrow">Work tracking for teams</div>
+        <h1 class="lp-hero__title">Your team’s work, at your team’s own address.</h1>
+        <p class="lp-hero__sub">Plan Epics, Stories, Tasks and Bugs on one shared board. Link it to GitHub so statuses move on their own — and hand tickets to AI agents when you’re ready.</p>
+
+        <form class="claim" action="/sign-up/organization" method="get">
+          <label class="sr-only" for="claim-sub">Your subdomain</label>
+          <div class="claim__field">
+            <input id="claim-sub" name="subdomain" placeholder="yourteam" autocomplete="off" spellcheck="false">
+            <span>.j-brixa.com</span>
+          </div>
+          <button type="submit" class="btn btn--primary btn--lg">Claim your address</button>
+        </form>
+        <p class="lp-hero__fine">Sign in with Google, GitHub or email — one account across all three.</p>
+      </div>
+
+      <div class="lp-hero__visual" aria-hidden="true">
+        <div class="lp-window">
+          <div class="lp-window__bar">
+            <span class="lp-window__dots"><i></i><i></i><i></i></span>
+            <span class="lp-window__url"><%- icon('lock', { size: 10 }) %><b>acme</b>.j-brixa.com/board</span>
+          </div>
+          <div class="lp-board">
+            <div class="lp-board__col">
+              <div class="lp-board__head"><span class="status-dot status-dot--todo"></span>To Do <span class="muted">3</span></div>
+              <div class="bcard"><div class="bcard__top"><span class="type type--task"></span><span class="key">ACME-34</span><span class="spacer"></span><%- ui.priority('high') %></div><div class="bcard__title">Reset password email</div><div class="bcard__foot"><span class="epic-tag epic-tag--sm"><span class="dot c-violet"></span>Sign-in &amp; accounts</span><span class="spacer"></span><span class="avatar avatar--xs tone-blue">SA</span></div></div>
+              <div class="bcard"><div class="bcard__top"><span class="type type--bug"></span><span class="key">ACME-19</span><span class="spacer"></span><%- ui.priority('high') %></div><div class="bcard__title">Invite link expires before it is opened</div><div class="bcard__foot"><span class="bcard__meta danger-text">Major · Dec 9</span><span class="spacer"></span><span class="avatar avatar--xs tone-violet">YT</span></div></div>
+            </div>
+            <div class="lp-board__col">
+              <div class="lp-board__head"><span class="status-dot status-dot--progress"></span>In Progress <span class="muted">2</span></div>
+              <div class="bcard"><div class="bcard__top"><span class="type type--story"></span><span class="key">ACME-12</span><span class="spacer"></span><%- ui.priority('high') %></div><div class="bcard__title">Sign in with GitHub</div><div class="labels"><span class="label">auth</span></div><div class="bcard__foot"><span class="bcard__meta">5 pts</span><span class="spacer"></span><span class="avatar avatar--xs tone-orange">OM</span></div></div>
+              <div class="bcard"><div class="bcard__top"><span class="type type--story"></span><span class="key">ACME-140</span></div><div class="bcard__title">Add validation to the invite form</div><div class="bcard__foot"><span class="lp-agent-tag"><span class="avatar avatar--xs tone-agent">C</span>Working</span></div></div>
+            </div>
+            <div class="lp-board__col">
+              <div class="lp-board__head"><span class="status-dot status-dot--review"></span>In Review <span class="muted">2</span></div>
+              <div class="bcard lp-lifted"><div class="bcard__top"><span class="type type--story"></span><span class="key">ACME-7</span><span class="spacer"></span><%- ui.priority('medium') %></div><div class="bcard__title">Invite teammates by email</div><div class="labels"><span class="label">invites</span><span class="label">email</span></div><div class="bcard__foot"><span class="bcard__meta">5 pts</span><span class="spacer"></span><span class="avatar avatar--xs tone-blue">SA</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-float lp-float--pr">
+          <div class="row" style="gap:6px"><%- icon('git-pr', { size: 13 }) %><b>#42 Add signup validation</b></div>
+          <div class="lp-float__flow"><span class="pill pill--review">In Review</span><%- icon('arrow-right', { size: 12 }) %><span class="pill pill--done">Done</span></div>
+          <div class="muted small">Moves on its own when the PR merges</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phases -->
+  <section class="lp-section" id="phases">
+    <div class="lp-wrap">
+      <div class="lp-section__head">
+        <div class="eyebrow">Built in four phases</div>
+        <h2 class="lp-h2">Start simple. Each phase works on its own.</h2>
+      </div>
+      <div class="lp-phases">
+        <%
+          const phases = [
+            { n: '01', title: 'Core platform', icon: 'board', items: ['Your own address, e.g. acme.j-brixa.com', 'Epics, Stories, Tasks, Bugs and Subtasks', 'Board and list views with filters', 'Owner, Admin and Member roles'] },
+            { n: '02', title: 'Team workflow', icon: 'backlog', items: ['Backlog and sprints that roll over', 'Notifications, mentions and checklists', 'Attachments with image previews', 'Live updates and a personal dashboard'] },
+            { n: '03', title: 'GitHub and governance', icon: 'git-branch', items: ['Branches, commits and PRs link to issues', 'Statuses move when PRs open and merge', 'Epic roadmap and issue links', 'Audit log, login rules and API keys'] },
+            { n: '04', title: 'AI agents', icon: 'agents', items: ['Assign or @mention an agent', 'It opens a linked pull request', 'A person approves every PR', 'Break Epics into draft Stories'] },
+          ];
+        %>
+        <% phases.forEach(function (p) { %>
+          <article class="lp-phase">
+            <div class="row"><span class="lp-phase__icon"><%- icon(p.icon, { size: 16 }) %></span><span class="lp-phase__n">Phase <%= p.n %></span></div>
+            <h3 class="lp-phase__title"><%= p.title %></h3>
+            <ul class="ticks"><% p.items.forEach(function (i) { %><li><%- icon('check', { size: 13, stroke: 2.2 }) %><%= i %></li><% }) %></ul>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plan -->
+  <section class="lp-section lp-section--tint">
+    <div class="lp-wrap lp-feature">
+      <div class="lp-feature__copy">
+        <div class="eyebrow">Plan</div>
+        <h2 class="lp-h2">Plan in Epics. Ship in sprints.</h2>
+        <p class="lp-lead">Drag issues from the backlog into a sprint, set a goal, and see each Epic fill up as work gets done. Unfinished issues roll over when you complete the sprint.</p>
+        <a class="link" href="/backlog">See the backlog</a>
+      </div>
+      <div class="card lp-sprint" aria-hidden="true">
+        <div class="sprint__head"><b>Sprint 4</b><span class="badge badge--blue">Active</span><span class="muted small">Dec 8 – Dec 19 · 18 pts</span></div>
+        <div class="sprint__goal"><b>Goal:</b> ship notifications — bell, email and reminders.</div>
+        <% [['ACME-16','Notification bell with read / unread','done','SA','blue'],['ACME-17','Choose which notifications you receive','progress','LK','green'],['ACME-18','Due-date reminders','progress','OM','orange'],['ACME-22','Daily digest email','todo','OM','orange']].forEach(function (r) { %>
+          <div class="blist__row"><span class="type type--story"></span><span class="key"><%= r[0] %></span><span class="blist__title"><%= r[1] %></span><span class="spacer"></span><%- ui.status(r[2]) %><span class="avatar avatar--xs tone-<%= r[4] %>"><%= r[3] %></span></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- GitHub -->
+  <section class="lp-section" id="github">
+    <div class="lp-wrap lp-feature lp-feature--flip">
+      <div class="lp-feature__copy">
+        <div class="eyebrow">GitHub</div>
+        <h2 class="lp-h2">Mention ACME-123. We’ll do the rest.</h2>
+        <p class="lp-lead">Branches, commits and pull requests that mention an issue key link themselves. Checks show on the issue, and statuses update as the PR moves.</p>
+        <ul class="lp-flow">
+          <li><span class="lp-flow__k">Branch</span><code>acme-123-add-validation</code></li>
+          <li><span class="lp-flow__k">PR opened</span><%- ui.status('review') %></li>
+          <li><span class="lp-flow__k">PR merged</span><%- ui.status('done') %></li>
+        </ul>
+      </div>
+      <div class="card lp-dev" aria-hidden="true">
+        <div class="row"><%- icon('git-pr', { size: 15 }) %><b>Development</b><span class="spacer"></span><span class="mono muted small">acme/web-app</span></div>
+        <div class="pr-box">
+          <div class="row"><span class="badge badge--green">Open</span><b>#42 Add signup validation</b></div>
+          <div class="pr-box__checks success-text"><%- icon('check', { size: 13, stroke: 2.4 }) %>All 4 checks passed</div>
+          <p class="muted small">Omar wants to merge 3 commits · review requested from Sara</p>
+        </div>
+        <div class="feed">
+          <div class="feed__item"><span class="avatar avatar--sm tone-dark">GH</span><span class="feed__text"><b>GitHub</b> linked pull request #42</span><span class="muted">40 min</span></div>
+          <div class="feed__item"><span class="avatar avatar--sm tone-orange">J</span><span class="feed__text"><b>J-Brixa</b> moved status to In Review</span><span class="muted">40 min</span></div>
+          <div class="feed__item"><span class="avatar avatar--sm tone-dark">GH</span><span class="feed__text"><b>Omar</b> pushed 3 commits</span><span class="muted">1 h</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Agents -->
+  <section class="lp-section lp-section--dark" id="agents">
+    <div class="lp-wrap lp-feature">
+      <div class="lp-feature__copy">
+        <div class="eyebrow">AI agents</div>
+        <h2 class="lp-h2">Hand a ticket to an agent. Keep the final say.</h2>
+        <p class="lp-lead">Assign an issue or @mention an agent. It writes the code, opens a linked pull request and answers your replies from the issue. Agents never merge — a person approves every PR.</p>
+        <ul class="lp-dark-list">
+          <li><%- icon('shield-check', { size: 15 }) %>Admins choose which repos agents can use</li>
+          <li><%- icon('clock', { size: 15 }) %>Monthly usage limits and reports</li>
+          <li><%- icon('layers', { size: 15 }) %>Every agent action lands in the audit log</li>
+        </ul>
+      </div>
+      <div class="lp-agent" aria-hidden="true">
+        <div class="lp-agent__msg"><span class="avatar avatar--sm tone-orange">OM</span><p><span class="lp-agent__mention">@claude</span> add validation to the signup page</p></div>
+        <div class="lp-agent__msg lp-agent__msg--agent"><span class="avatar avatar--sm tone-agent">C</span><p>Picked this up. I’ll validate each field before submit and show the error next to it.</p></div>
+        <div class="lp-agent__status">
+          <div class="row"><b>Agent status</b><span class="live"><span class="live__dot"></span>Live</span></div>
+          <ol class="steps">
+            <li class="step step--done"><span class="step__bar"></span><span class="step__label">Queued</span></li>
+            <li class="step step--done"><span class="step__bar"></span><span class="step__label">Working</span></li>
+            <li class="step step--done"><span class="step__bar"></span><span class="step__label">PR opened</span></li>
+            <li class="step step--current"><span class="step__bar"></span><span class="step__label">Review</span></li>
+            <li class="step step--todo"><span class="step__bar"></span><span class="step__label">Done</span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Governance -->
+  <section class="lp-section" id="governance">
+    <div class="lp-wrap">
+      <div class="lp-section__head">
+        <div class="eyebrow">Security and governance</div>
+        <h2 class="lp-h2">Each organization sees only its own data.</h2>
+      </div>
+      <div class="lp-gov">
+        <%
+          const gov = [
+            ['shield', 'Audit log', 'Filter and export every change, by person and action.'],
+            ['lock', 'Login rules', 'Allow only the sign-in methods and email domains you choose.'],
+            ['refresh', 'Trash with restore', 'Bring back deleted issues and projects.'],
+            ['key', 'Scoped API keys', 'Each key does only what its permissions allow.'],
+            ['zap', 'Outgoing webhooks', 'Get a POST when issues change, with delivery history.'],
+            ['globe', 'SSO and custom domains', 'Okta and Azure AD sign-on for larger teams.'],
+          ];
+        %>
+        <% gov.forEach(function (g) { %>
+          <div class="lp-gov__item">
+            <span class="lp-gov__icon"><%- icon(g[0], { size: 16 }) %></span>
+            <h3><%= g[1] %></h3>
+            <p class="muted"><%= g[2] %></p>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="lp-cta">
+    <div class="lp-wrap lp-cta__inner">
+      <h2 class="lp-h2">Claim your team’s address.</h2>
+      <p class="lp-lead">Create an organization in a minute. Invite your team next.</p>
+      <form class="claim claim--dark" action="/sign-up/organization" method="get">
+        <label class="sr-only" for="claim-sub-2">Your subdomain</label>
+        <div class="claim__field"><input id="claim-sub-2" name="subdomain" placeholder="yourteam" autocomplete="off" spellcheck="false"><span>.j-brixa.com</span></div>
+        <button type="submit" class="btn btn--primary btn--lg">Create your organization</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="lp-footer">
+  <div class="lp-wrap lp-footer__inner">
+    <%- include('../partials/logo') %>
+    <span class="muted small">© 2026 J-Brixa</span>
+    <span class="spacer"></span>
+    <a class="muted small" href="/sign-in">Sign in</a>
+    <a class="muted small" href="#governance">Security</a>
+    <a class="muted small" href="/settings/developer">Developers</a>
+  </div>
+</footer>
+
+<script src="/js/app.js" defer></script>
+</body>
+</html>

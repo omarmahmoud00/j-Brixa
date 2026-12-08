@@ -1,0 +1,23 @@
+<section class="card connected">
+  <header class="card__header">
+    <div><h2 class="card__title">Connected accounts</h2><p class="card__subtitle">All of these sign you in to the same account.</p></div>
+  </header>
+  <ul class="connected__list">
+    <% account.connected.forEach(function (c) { %>
+      <li class="connected__row">
+        <span class="connected__mark"><%= c.mark %></span>
+        <span class="stack">
+          <span class="strong"><%= c.name %><% if (c.isNew) { %> <span class="badge badge--red-soft">New</span><% } %></span>
+          <span class="muted small"><%= c.detail %></span>
+        </span>
+        <span class="spacer"></span>
+        <% if (c.linked) { %>
+          <button type="button" class="btn btn--sm">Unlink</button>
+        <% } else { %>
+          <button type="button" class="btn btn--primary btn--sm">Link</button>
+        <% } %>
+      </li>
+    <% }) %>
+  </ul>
+  <p class="connected__note muted small">You can't unlink your last sign-in method.</p>
+</section>

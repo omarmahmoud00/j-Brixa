@@ -1,0 +1,73 @@
+<%- include('../partials/app-start', { pageClass: 'page--security' }) %>
+
+<div class="page-head"><h1 class="page-title">Security and audit</h1></div>
+
+<div class="tabs page-tabs">
+  <a class="tab" href="#">General</a>
+  <a class="tab is-active" href="#" aria-current="page">Audit log</a>
+  <a class="tab" href="#">Login rules</a>
+  <a class="tab" href="#">Trash</a>
+</div>
+
+<div class="split split--side-340">
+  <section class="card">
+    <header class="card__header">
+      <h2 class="card__title">Audit log</h2>
+      <button type="button" class="chip chip--sm">Person: Anyone</button>
+      <button type="button" class="chip chip--sm is-active">Action: Members, Settings</button>
+      <button type="button" class="chip chip--sm">Last 30 days</button>
+      <span class="spacer"></span>
+      <a class="btn btn--dark btn--sm-md" href="#" data-toast-msg="Export started — you'll get an email with the CSV"><%- icon('download', { size: 13 }) %>Export CSV</a>
+    </header>
+    <table class="table audit-table">
+      <thead><tr><th>When</th><th>Who</th><th>What happened</th></tr></thead>
+      <tbody>
+        <% security.audit.forEach(function (a) { %>
+          <tr>
+            <td class="mono muted nowrap"><%= a.when %></td>
+            <td><span class="row" style="gap:7px"><%- ui.avatar(a.who, 'xs') %><%= a.who.name %></span></td>
+            <td><span class="row" style="gap:8px"><span class="label"><%= a.kind %></span><%= a.what %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <p class="table-foot muted small">Showing <%= security.audit.length %> of <%= security.totalEvents %> events</p>
+  </section>
+
+  <div class="side-stack">
+    <section class="card card--pad-sm">
+      <h2 class="card__title">Login rules</h2>
+      <p class="card__subtitle">Members can only sign in with the methods you allow.</p>
+      <ul class="toggle-list">
+        <% security.loginMethods.forEach(function (m, i) { %>
+          <li><span><%= m.name %></span><%- ui.toggle('login-' + i, m.on, m.name) %></li>
+        <% }) %>
+      </ul>
+      <div class="h-xs">Allowed email domains</div>
+      <div class="row" style="flex-wrap:wrap; gap:6px">
+        <% security.domains.forEach(function (d) { %><span class="badge badge--dark mono"><%= d %></span><% }) %>
+        <button type="button" class="btn btn--sm btn--dashed">+ Add domain</button>
+      </div>
+    </section>
+
+    <section class="card card--pad-sm">
+      <h2 class="card__title">Subdomain</h2>
+      <div class="row" style="margin-top:10px">
+        <input class="input input--mono" value="<%= org.host %>" aria-label="Subdomain" readonly>
+        <button type="button" class="btn">Rename</button>
+      </div>
+      <p class="muted small" style="margin-top:8px">After a rename, old links keep working and redirect to the new address.</p>
+    </section>
+
+    <section class="card card--pad-sm">
+      <div class="row"><h2 class="card__title">Recently deleted</h2><span class="spacer"></span><a class="link small" href="#">Open Trash</a></div>
+      <ul class="deleted-list">
+        <% security.deleted.forEach(function (d) { %>
+          <li><%- ui.key(d.key) %><span><%= d.title %></span><span class="spacer"></span><button type="button" class="text-btn text-btn--accent" data-toast-msg="<%= d.key %> restored">Restore</button></li>
+        <% }) %>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<%- include('../partials/app-end') %>

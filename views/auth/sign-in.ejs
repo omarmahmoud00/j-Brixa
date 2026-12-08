@@ -1,0 +1,72 @@
+<%- include('../partials/head', { styles: ['auth'] }) %>
+<body>
+<div class="auth-split">
+  <section class="auth-split__form">
+    <div class="auth-split__logo"><%- include('../partials/logo') %></div>
+
+    <div class="auth-form">
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Sign in to get back to your organization.</p>
+
+      <div class="auth-providers">
+        <a class="btn btn--block btn--lg-ish" href="#"><%- icon.google(14) %>Continue with Google</a>
+        <a class="btn btn--block btn--lg-ish" href="#"><%- icon('code', { size: 14 }) %>Continue with GitHub</a>
+      </div>
+
+      <div class="divider"><span>or with email</span></div>
+
+      <form method="post" action="/sign-in" novalidate>
+        <div class="field">
+          <label class="field__label" for="email">Work email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" value="omar@acme.com" required>
+        </div>
+        <div class="field">
+          <label class="field__label" for="password">Password <a class="link small" href="#">Forgot password?</a></label>
+          <div class="input-group">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" value="correct-horse" required>
+            <button type="button" class="input-group__btn" data-reveal="#password" aria-label="Show password"><%- icon('eye', { size: 15 }) %></button>
+          </div>
+        </div>
+        <label class="checkbox auth-remember"><input type="checkbox" name="remember" checked> Keep me signed in</label>
+        <button type="submit" class="btn btn--primary btn--block btn--lg-ish">Sign in</button>
+      </form>
+
+      <div class="auth-note">
+        <%- icon('shield-check', { size: 15, cls: 'success-text' }) %>
+        <p>One account per person: Google, GitHub and email sign-ins with the same address all open the same account.</p>
+      </div>
+
+      <p class="auth-foot">New to J-Brixa? <a class="link" href="/sign-up/organization">Create an account</a></p>
+    </div>
+  </section>
+
+  <aside class="auth-split__panel" aria-label="About signing in">
+    <div class="auth-panel">
+      <div class="eyebrow">Sign in once</div>
+      <h2 class="auth-panel__title">Then land right on your team’s address.</h2>
+
+      <div class="mock-window">
+        <div class="mock-window__bar"><%- icon('lock', { size: 11 }) %><b>acme</b><span>.j-brixa.com</span></div>
+        <div class="mock-board">
+          <% [['To Do', ['green', 'blue']], ['In Progress', ['green']], ['In Review', ['red', 'green']], ['Done', ['blue', 'green', 'violet']]].forEach(function (col) { %>
+            <div class="mock-board__col">
+              <div class="mock-board__title"><%= col[0] %></div>
+              <% col[1].forEach(function (c, i) { %>
+                <div class="mock-card"><span class="mock-card__sq mock-card__sq--<%= c %>"></span><span class="mock-card__line" style="width: <%= 46 + (i * 13) % 30 %>%"></span></div>
+              <% }) %>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <ul class="auth-bullets">
+        <li>Stay signed in across sessions, log out from any page</li>
+        <li>Switch between organizations you belong to</li>
+        <li>Repeated failed sign-ins are blocked</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

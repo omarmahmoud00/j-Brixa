@@ -1,0 +1,119 @@
+<%- include('../partials/app-start', { pageClass: 'page--issue' }) %>
+<% const d = issue.details; const doneCount = issue.checklist.filter(function (c) { return c.done; }).length; %>
+
+<div class="issue-layout issue-layout--narrow">
+  <article class="card issue-main">
+    <div class="issue-crumb">
+      <%- ui.type(issue.type) %><%- ui.key(issue.key) %>
+      <span class="spacer"></span>
+      <span class="viewing">
+        <span class="viewing__dot"></span><%= issue.viewers.map(function (v) { return v.name; }).join(' and ') %> are viewing
+        <span class="avatar-stack"><% issue.viewers.forEach(function (v) { %><%- ui.avatar(v, 'sm', 'avatar--ring') %><% }) %></span>
+      </span>
+    </div>
+    <h1 class="issue-title"><%= issue.title %></h1>
+    <div class="row issue-actions">
+      <%- ui.status(issue.status, { select: true }) %>
+      <button type="button" class="btn btn--sm btn--watch is-on" data-watch aria-pressed="true"><%- icon('eye', { size: 13 }) %><span data-watch-label>Watching · <%= issue.watchers.length %></span></button>
+      <button type="button" class="btn btn--sm" data-attach><%- icon('paperclip', { size: 13 }) %>Attach</button>
+    </div>
+
+    <div class="prose issue-section--tight"><p><%= issue.description %></p></div>
+
+    <section class="issue-section" data-checklist>
+      <div class="row">
+        <h2 class="h-sm">Checklist</h2>
+        <span class="muted small"><span data-check-done><%= doneCount %></span> of <%= issue.checklist.length %></span>
+        <div class="progress progress--green" style="width: 72px"><span data-check-bar style="width: <%= Math.round(doneCount / issue.checklist.length * 100) %>%"></span></div>
+      </div>
+      <ul class="checklist">
+        <% issue.checklist.forEach(function (item, i) { %>
+          <li><label class="checkbox checkbox--green"><input type="checkbox" <%= item.done ? 'checked' : '' %>><span><%= item.text %></span></label></li>
+        <% }) %>
+      </ul>
+    </section>
+
+    <section class="issue-section">
+      <div class="row"><h2 class="h-sm">Attachments</h2><span class="muted small"><%= issue.attachments.length + 1 %> files</span></div>
+      <div class="attachments">
+        <% issue.attachments.forEach(function (a) { %>
+          <% if (a.kind === 'image') { %>
+            <figure class="attach attach--image">
+              <div class="attach__thumb" aria-hidden="true"><span></span><span></span><span></span></div>
+              <figcaption><b><%= a.name %></b><span class="muted"><%= a.meta %></span></figcaption>
+            </figure>
+          <% } else { %>
+            <div class="attach attach--file">
+              <span class="attach__icon">PDF</span>
+              <span class="stack"><b><%= a.name %></b><span class="muted"><%= a.meta %></span></span>
+            </div>
+          <% } %>
+        <% }) %>
+        <label class="attach attach--drop" data-dropfile>
+          <input type="file" class="sr-only" multiple>
+          <span>Drop files here or <span class="link">browse</span></span>
+          <span class="muted">Images, PDFs and docs · up to <%= issue.uploadLimit %> each</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="issue-section">
+      <h2 class="h-sm">Comments</h2>
+      <ul class="comments">
+        <% issue.comments.forEach(function (c) { %>
+          <li class="comment">
+            <%- ui.avatar(c.author, 'sm') %>
+            <div>
+              <div class="comment__head"><b><%= c.author.name %></b> <span class="muted"><%= c.when %></span></div>
+              <p class="comment__body"><span class="mention"><%= c.mention %></span> <%= c.body %></p>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+      <form class="composer" data-composer>
+        <%- ui.avatar(user, 'sm') %>
+        <div class="composer__box is-focused">
+          <textarea class="composer__input" rows="2" aria-label="Add a comment" data-mention-input><%= issue.draft %></textarea>
+          <div class="composer__bar">
+            <span class="muted small"><%= issue.typing %></span>
+            <button type="submit" class="btn btn--primary btn--sm">Comment</button>
+          </div>
+          <ul class="popover mention-menu" data-mention-menu hidden role="listbox">
+            <% issue.mentionSuggestions.forEach(function (p, i) { %>
+              <li class="mention-menu__item<%= i === 0 ? ' is-active' : '' %>" role="option" data-mention="<%= p.fullName %>">
+                <%- ui.avatar(p, 'sm') %>
+                <span class="stack"><b><%= p.fullName %></b><span class="muted"><%= p.email %></span></span>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+      </form>
+    </section>
+  </article>
+
+  <aside class="issue-side">
+    <section class="card details">
+      <h2 class="details__title">Details</h2>
+      <dl class="details__list details__list--plain">
+        <div><dt>Assignee</dt><dd><%= d.assignee %></dd></div>
+        <div><dt>Reporter</dt><dd><%= d.reporter %></dd></div>
+        <div><dt>Priority</dt><dd class="danger-text"><%= d.priority %></dd></div>
+        <div><dt>Due date</dt><dd class="danger-text"><%= d.due %></dd></div>
+        <div><dt>Sprint</dt><dd><%= d.sprint %></dd></div>
+        <div><dt>Epic</dt><dd><%= d.epic %></dd></div>
+      </dl>
+    </section>
+
+    <section class="card details">
+      <h2 class="details__title">Watchers</h2>
+      <ul class="watchers">
+        <% issue.watchers.forEach(function (w) { %>
+          <li><%- ui.avatar(w.person, 'xs') %><%= w.person.fullName %><%= w.you ? ' (you)' : '' %></li>
+        <% }) %>
+      </ul>
+      <p class="details__meta">Watchers get an email when this issue changes.</p>
+    </section>
+  </aside>
+</div>
+
+<%- include('../partials/app-end') %>

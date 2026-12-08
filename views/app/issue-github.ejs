@@ -1,0 +1,91 @@
+<%- include('../partials/app-start', { pageClass: 'page--issue' }) %>
+<% const dev = issue.dev; %>
+
+<div class="issue-layout issue-layout--wide-side">
+  <article class="card issue-main">
+    <div class="banner banner--danger">
+      <%- icon('ban', { size: 15 }) %>
+      <span><b>Blocked by <span class="mono"><%= issue.blockedBy.key %></span></b> · <%= issue.blockedBy.title %> is still in Review.</span>
+      <a class="link danger-text banner__action" href="#">Open</a>
+    </div>
+
+    <div class="issue-crumb issue-crumb--spaced"><%- ui.type(issue.type) %><%- ui.key(issue.key) %></div>
+    <h1 class="issue-title"><%= issue.title %></h1>
+    <div class="row issue-actions">
+      <%- ui.status(issue.status, { select: true }) %>
+      <span class="muted small row" style="gap:5px"><%- icon('refresh', { size: 12 }) %><%= issue.autoMoved %></span>
+    </div>
+
+    <div class="prose issue-section--tight"><p><%= issue.description %></p></div>
+
+    <section class="issue-section">
+      <div class="row">
+        <h2 class="h-sm">Linked issues</h2>
+        <span class="spacer"></span>
+        <button type="button" class="text-btn text-btn--accent"><%- icon('plus', { size: 12, stroke: 2.2 }) %> Link issue</button>
+      </div>
+      <ul class="list-box links-box">
+        <% issue.links.forEach(function (l) { %>
+          <li class="list-box__row<%= l.danger ? ' is-danger' : '' %>">
+            <span class="links-box__rel"><%= l.relation %></span>
+            <%- ui.type(l.type) %><%- ui.key(l.key) %>
+            <span class="list-box__title"><%= l.title %></span>
+            <%- ui.status(l.status) %>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+
+    <section class="issue-section">
+      <h2 class="h-sm">Activity</h2>
+      <ul class="feed">
+        <% issue.activity.forEach(function (a) { %>
+          <li class="feed__item">
+            <% if (a.actor === 'github') { %><span class="avatar avatar--sm tone-dark">GH</span>
+            <% } else if (a.actor === 'jbrixa') { %><span class="avatar avatar--sm tone-orange">J</span>
+            <% } else { %><%- ui.avatar(a.actor, 'sm') %><% } %>
+            <span class="feed__text"><b><%= a.who %></b> <%- a.html %></span>
+            <span class="muted"><%= a.when %></span>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  </article>
+
+  <aside class="issue-side">
+    <section class="card dev-card">
+      <div class="row dev-card__head">
+        <%- icon('git-pr', { size: 15 }) %><h2 class="details__title" style="margin:0">Development</h2>
+        <span class="spacer"></span><span class="mono muted small"><%= dev.repo %></span>
+      </div>
+      <div class="pr-box">
+        <div class="row"><span class="badge badge--green">Open</span><b>#<%= dev.pr.number %> <%= dev.pr.title %></b></div>
+        <div class="pr-box__checks success-text"><%- icon('check', { size: 13, stroke: 2.4 }) %><%= dev.pr.checks %></div>
+        <p class="muted small"><%= dev.pr.note %></p>
+      </div>
+      <dl class="kv">
+        <div><dt>Branch</dt><dd class="mono"><%= dev.branch %></dd></div>
+        <div><dt>Commits</dt><dd><%= dev.commits %></dd></div>
+      </dl>
+      <div class="dev-card__branch">
+        <div class="h-xs">Create a branch for this issue</div>
+        <div class="row">
+          <input class="input input--mono" value="<%= dev.branch %>" aria-label="Branch name" readonly>
+          <button type="button" class="btn btn--icon" data-copy="<%= dev.branch %>" aria-label="Copy branch name"><%- icon('copy', { size: 14 }) %></button>
+        </div>
+        <button type="button" class="btn btn--dark btn--block">Create branch</button>
+      </div>
+      <p class="muted small">Statuses update automatically: PR opened → In Review, merged → Done. <a class="link" href="#">Project settings</a></p>
+    </section>
+
+    <section class="card details">
+      <dl class="details__list details__list--plain">
+        <% issue.details.forEach(function (row) { %>
+          <div><dt><%= row[0] %></dt><dd><%= row[1] %></dd></div>
+        <% }) %>
+      </dl>
+    </section>
+  </aside>
+</div>
+
+<%- include('../partials/app-end') %>

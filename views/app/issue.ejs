@@ -1,0 +1,109 @@
+<%- include('../partials/app-start', { pageClass: 'page--issue' }) %>
+<% const d = issue.details; %>
+
+<div class="issue-layout">
+  <article class="card issue-main">
+    <div class="issue-crumb">
+      <%- ui.epic(issue.epic) %>
+      <span class="faint">/</span>
+      <%- ui.type(issue.type) %><%- ui.key(issue.key) %>
+    </div>
+    <h1 class="issue-title"><%= issue.title %></h1>
+    <div class="row issue-actions">
+      <%- ui.status(issue.status, { select: true }) %>
+      <button type="button" class="btn btn--sm"><%- icon('plus', { size: 13 }) %>Add subtask</button>
+      <button type="button" class="btn btn--sm" data-copy="<%= 'https://acme.j-brixa.com/issues/' + issue.key %>"><%- icon('link', { size: 13 }) %>Copy link</button>
+    </div>
+
+    <section class="issue-section">
+      <h2 class="h-sm">Description</h2>
+      <div class="prose">
+        <% issue.description.forEach(function (p) { %><p><%= p %></p><% }) %>
+      </div>
+    </section>
+
+    <section class="issue-section">
+      <% const doneCount = issue.subtasks.filter(function (s) { return s.status === 'done'; }).length; %>
+      <div class="row">
+        <h2 class="h-sm">Subtasks</h2>
+        <span class="muted small"><%= doneCount %> of <%= issue.subtasks.length %> done</span>
+        <div class="progress progress--green" style="width: 60px"><span style="width: <%= Math.round(doneCount / issue.subtasks.length * 100) %>%"></span></div>
+      </div>
+      <ul class="list-box">
+        <% issue.subtasks.forEach(function (s) { %>
+          <li class="list-box__row">
+            <%- ui.type('subtask') %><%- ui.key(s.key) %>
+            <span class="list-box__title"><%= s.title %></span>
+            <%- ui.status(s.status) %>
+            <%- ui.avatar(s.assignee, 'xs') %>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+
+    <section class="issue-section" data-tabs>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab is-active" role="tab" data-tab="comments">Comments <%= issue.comments.length %></button>
+        <button type="button" class="tab" role="tab" data-tab="activity">Activity</button>
+      </div>
+
+      <div class="tab-panel" data-panel="comments">
+        <ul class="comments">
+          <% issue.comments.forEach(function (c) { %>
+            <li class="comment">
+              <%- ui.avatar(c.author, 'sm') %>
+              <div>
+                <div class="comment__head"><b><%= c.author.name %></b> <span class="muted"><%= c.when %></span></div>
+                <p class="comment__body"><%= c.body %></p>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+        <form class="composer" data-composer>
+          <%- ui.avatar(user, 'sm') %>
+          <div class="composer__box">
+            <textarea class="composer__input" rows="2" placeholder="Add a comment…" aria-label="Add a comment"></textarea>
+            <div class="composer__bar"><span></span><button type="submit" class="btn btn--primary btn--sm">Comment</button></div>
+          </div>
+        </form>
+      </div>
+
+      <div class="tab-panel" data-panel="activity" hidden>
+        <ul class="activity-list">
+          <% issue.activity.forEach(function (a) { %>
+            <li><span class="activity-list__dot"></span><span><b><%= a.who %></b> <%= a.what %></span><span class="muted"><%= a.when %></span></li>
+          <% }) %>
+        </ul>
+      </div>
+    </section>
+
+    <section class="issue-section">
+      <div class="section-label">Recent activity</div>
+      <ul class="activity-list">
+        <% issue.activity.forEach(function (a) { %>
+          <li><span class="activity-list__dot"></span><span><b><%= a.who %></b> <%= a.what %></span><span class="muted"><%= a.when %></span></li>
+        <% }) %>
+      </ul>
+    </section>
+  </article>
+
+  <aside class="issue-side">
+    <section class="card details">
+      <h2 class="details__title">Details</h2>
+      <dl class="details__list">
+        <div><dt>Status</dt><dd><span class="status-dot status-dot--<%= d.status %>"></span><%= ui.STATUS[d.status].label %></dd></div>
+        <div><dt>Priority</dt><dd><span class="dot c-orange"></span><%= d.priority %></dd></div>
+        <div><dt>Assignee</dt><dd><%- ui.avatar(d.assignee, 'xs') %><%= d.assignee.name %></dd></div>
+        <div><dt>Reporter</dt><dd><%- ui.avatar(d.reporter, 'xs') %><%= d.reporter.name %></dd></div>
+        <div><dt>Type</dt><dd><%- ui.type(d.type) %><%= ui.TYPES[d.type] %></dd></div>
+        <div><dt>Story points</dt><dd><%= d.points %></dd></div>
+        <div><dt>Due date</dt><dd><%= d.due %></dd></div>
+        <div><dt>Epic</dt><dd><span class="dot c-<%= d.epic.color %>"></span><%= d.epic.name %></dd></div>
+        <div><dt>Labels</dt><dd class="labels"><% d.labels.forEach(function (l) { %><%- ui.label(l) %><% }) %></dd></div>
+      </dl>
+      <p class="details__meta"><%= d.meta %></p>
+    </section>
+  </aside>
+</div>
+
+<%- include('../partials/app-end') %>
