@@ -1,18 +1,16 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 
-const app = require('../server');
+const { startServer } = require('../helpers/server');
 
-let server;
 let base;
+let close;
 
 before(async () => {
-  server = app.listen(0);
-  await new Promise((resolve) => server.once('listening', resolve));
-  base = `http://127.0.0.1:${server.address().port}`;
+  ({ base, close } = await startServer());
 });
 
-after(() => new Promise((resolve) => server.close(resolve)));
+after(() => close());
 
 const pages = [
   '/', '/sign-in', '/sign-up/organization', '/home', '/board', '/backlog', '/issues',
