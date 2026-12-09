@@ -1,7 +1,7 @@
 <header class="topbar">
   <button type="button" class="icon-btn menu-toggle" data-nav-toggle aria-label="Open navigation" aria-controls="sidebar"><%- icon('menu', { size: 18 }) %></button>
   <ol class="crumbs" aria-label="Breadcrumb">
-    <% crumbs.forEach(function (c, i) { %><li><%= c %></li><% }) %>
+    <% crumbs.forEach(function (c) { %><li><%= c %></li><% }) %>
   </ol>
 
   <div class="topbar__actions">
@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <a class="btn btn--primary" href="#" data-new-issue><%- icon('plus', { size: 14, stroke: 2.2 }) %><span class="btn-label-optional">New issue</span></a>
+    <a class="btn btn--primary" href="#" data-toast-msg="Hook “New issue” up to your create-issue form"><%- icon('plus', { size: 14, stroke: 2.2 }) %><span class="btn-label-optional">New issue</span></a>
     <a href="/account/notifications" aria-label="Your account"><%- ui.avatar(user, 'md') %></a>
   </div>
 </header>

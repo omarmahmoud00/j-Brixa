@@ -1,4 +1,4 @@
-<%- include('../partials/app-start', { pageClass: 'page--members' }) %>
+<%- include('../partials/app-start') %>
 
 <div class="page-head">
   <h1 class="page-title">Members</h1>
@@ -73,7 +73,7 @@
   <div class="roles">
     <% members.roles.forEach(function (r) { %>
       <div class="card role-card">
-        <span class="badge badge--<%= r.tone === 'dark' ? 'dark' : r.tone %>"><%= r.name %></span>
+        <span class="badge badge--<%= r.tone %>"><%= r.name %></span>
         <ul class="ticks">
           <% r.can.forEach(function (c) { %><li><%- icon('check', { size: 13, stroke: 2.2 }) %><%= c %></li><% }) %>
         </ul>

@@ -2,10 +2,19 @@ const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
-  { ignores: ['node_modules/', 'public/', 'screenshots/'] },
+  { ignores: ['node_modules/', 'screenshots/'] },
   js.configs.recommended,
   {
+    files: ['public/js/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'script',
+      globals: { ...globals.browser },
+    },
+  },
+  {
     files: ['**/*.js'],
+    ignores: ['public/'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',

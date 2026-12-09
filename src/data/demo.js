@@ -11,6 +11,9 @@ const people = {
   dana: { id: 'dana', name: 'dana@acme.com', fullName: 'dana@acme.com', initials: 'DN', tone: 'gray', email: 'dana@acme.com', role: 'Member' },
   liam: { id: 'liam', name: 'Liam', fullName: 'Liam Moore', initials: 'LM', tone: 'gray', email: 'liam@acme.com', role: 'Member' },
   claude: { id: 'claude', name: 'Claude', fullName: 'Claude', initials: 'C', tone: 'agent', isAgent: true },
+  // Integrations that show up as actors in activity feeds
+  github: { id: 'github', name: 'GitHub', initials: 'GH', tone: 'dark' },
+  jbrixa: { id: 'jbrixa', name: 'J-Brixa', initials: 'J', tone: 'orange' },
 };
 
 const epics = {
@@ -146,10 +149,10 @@ const issues = {
       { relation: 'Duplicates', key: 'ACME-127', type: 'bug', title: 'Signup accepts an empty org name', status: 'todo' },
     ],
     activity: [
-      { actor: 'github', who: 'GitHub', html: 'linked pull request #42', when: '40 min' },
-      { actor: 'jbrixa', who: 'J-Brixa', html: 'moved status to In Review (PR opened)', when: '40 min' },
-      { actor: 'github', who: 'Omar', html: 'pushed 3 commits to <code>acme-123-add-validation</code>', when: '1 h' },
-      { actor: 'github', who: 'Omar', html: 'created branch <code>acme-123-add-validation</code>', when: '3 h' },
+      { actor: people.github, who: 'GitHub', html: 'linked pull request #42', when: '40 min' },
+      { actor: people.jbrixa, who: 'J-Brixa', html: 'moved status to In Review (PR opened)', when: '40 min' },
+      { actor: people.github, who: 'Omar', html: 'pushed 3 commits to <code>acme-123-add-validation</code>', when: '1 h' },
+      { actor: people.github, who: 'Omar', html: 'created branch <code>acme-123-add-validation</code>', when: '3 h' },
       { actor: people.sara, who: 'Sara', html: 'linked as blocked by <code>ACME-119</code>', when: '1 d' },
     ],
     dev: {
