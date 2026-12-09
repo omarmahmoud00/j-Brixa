@@ -1,4 +1,4 @@
-<%- include('../partials/app-start', { pageClass: 'page--roadmap' }) %>
+<%- include('../partials/app-start') %>
 <%
   const total = roadmap.totalDays;
   const pct = function (day) { return Math.max(0, Math.min(100, day / total * 100)); };

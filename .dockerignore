@@ -10,3 +10,6 @@ Dockerfile
 docker-compose*.yml
 README*
 docs
+test
+.github
+eslint.config.js

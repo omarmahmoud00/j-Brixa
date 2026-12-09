@@ -1,4 +1,4 @@
-<%- include('../partials/app-start', { pageClass: 'page--issue' }) %>
+<%- include('../partials/app-start') %>
 <% const dev = issue.dev; %>
 
 <div class="issue-layout issue-layout--wide-side">
@@ -41,9 +41,7 @@
       <ul class="feed">
         <% issue.activity.forEach(function (a) { %>
           <li class="feed__item">
-            <% if (a.actor === 'github') { %><span class="avatar avatar--sm tone-dark">GH</span>
-            <% } else if (a.actor === 'jbrixa') { %><span class="avatar avatar--sm tone-orange">J</span>
-            <% } else { %><%- ui.avatar(a.actor, 'sm') %><% } %>
+            <%- ui.avatar(a.actor, 'sm') %>
             <span class="feed__text"><b><%= a.who %></b> <%- a.html %></span>
             <span class="muted"><%= a.when %></span>
           </li>

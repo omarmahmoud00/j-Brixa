@@ -18,6 +18,7 @@ const pages = [
   '/', '/sign-in', '/sign-up/organization', '/home', '/board', '/backlog', '/issues',
   '/roadmap', '/members', '/account/notifications', '/settings/security',
   '/settings/developer', '/agents', '/settings/agents', '/settings/sso',
+  '/issues/ACME-12', '/issues/ACME-18', '/issues/ACME-123', '/issues/ACME-140',
 ];
 
 for (const path of pages) {

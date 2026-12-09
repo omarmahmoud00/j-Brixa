@@ -1,4 +1,4 @@
-<%- include('../partials/app-start', { pageClass: 'page--developer' }) %>
+<%- include('../partials/app-start') %>
 
 <div class="page-head">
   <h1 class="page-title">Developer</h1>
@@ -24,7 +24,7 @@
       <table class="table">
         <thead><tr><th>Name</th><th>Permissions</th><th>Owner</th><th>Usage today</th><th></th></tr></thead>
         <tbody>
-          <% developer.keys.forEach(function (k) { const tone = k.usage >= 80 ? 'red' : (k.usage >= 50 ? 'orange' : 'orange'); %>
+          <% developer.keys.forEach(function (k) { %>
             <tr>
               <td><div class="strong"><%= k.name %></div><div class="mono muted small"><%= k.masked %></div></td>
               <td><div class="labels"><% k.scopes.forEach(function (s) { %><span class="scope"><%= s %></span><% }) %></div></td>

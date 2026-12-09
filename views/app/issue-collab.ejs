@@ -1,4 +1,4 @@
-<%- include('../partials/app-start', { pageClass: 'page--issue' }) %>
+<%- include('../partials/app-start') %>
 <% const d = issue.details; const doneCount = issue.checklist.filter(function (c) { return c.done; }).length; %>
 
 <div class="issue-layout issue-layout--narrow">

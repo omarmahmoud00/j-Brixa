@@ -1,4 +1,4 @@
-<%- include('../partials/app-start', { pageClass: 'page--issue' }) %>
+<%- include('../partials/app-start') %>
 <% const d = issue.details; %>
 
 <div class="issue-layout">
@@ -69,21 +69,13 @@
       </div>
 
       <div class="tab-panel" data-panel="activity" hidden>
-        <ul class="activity-list">
-          <% issue.activity.forEach(function (a) { %>
-            <li><span class="activity-list__dot"></span><span><b><%= a.who %></b> <%= a.what %></span><span class="muted"><%= a.when %></span></li>
-          <% }) %>
-        </ul>
+        <%- include('../partials/activity-list', { items: issue.activity }) %>
       </div>
     </section>
 
     <section class="issue-section">
       <div class="section-label">Recent activity</div>
-      <ul class="activity-list">
-        <% issue.activity.forEach(function (a) { %>
-          <li><span class="activity-list__dot"></span><span><b><%= a.who %></b> <%= a.what %></span><span class="muted"><%= a.when %></span></li>
-        <% }) %>
-      </ul>
+      <%- include('../partials/activity-list', { items: issue.activity }) %>
     </section>
   </article>
 
