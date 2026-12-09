@@ -1,8 +1,4 @@
-<a class="logo<%= typeof light !== 'undefined' && light ? ' logo--light' : '' %>" href="/" aria-label="J-Brixa home">
-  <svg class="logo__mark" viewBox="0 0 20 18" aria-hidden="true">
-    <rect x="4" y="0" width="9" height="7.5" rx="1.6" fill="<%= typeof light !== 'undefined' && light ? '#fff' : '#18181b' %>"/>
-    <rect x="0" y="10" width="9" height="8" rx="1.6" fill="#c2410c"/>
-    <rect x="11" y="10" width="9" height="8" rx="1.6" fill="<%= typeof light !== 'undefined' && light ? '#fff' : '#18181b' %>"/>
-  </svg>
+<a class="logo<%= locals.light ? ' logo--light' : '' %>" href="/" aria-label="J-Brixa home">
+  <%- include('logo-mark') %>
   <span>J-Brixa</span>
 </a>

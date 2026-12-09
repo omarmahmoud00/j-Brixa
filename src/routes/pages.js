@@ -3,6 +3,9 @@ const demo = require('../data/demo');
 
 const router = express.Router();
 
+const ORG = demo.org.name;
+const PROJECT = demo.board.project.name;
+
 /** Values every app page needs (sidebar, top bar, signed-in user). */
 const shell = (extra) => ({
   org: demo.org,
@@ -22,96 +25,51 @@ router.post('/sign-in', (req, res) => res.redirect('/home')); // TODO: plug in y
 
 router.get('/sign-up/organization', (req, res) => {
   // The landing page "Claim your address" form sends ?subdomain=yourteam
-  const subdomain = String(req.query.subdomain || 'acme').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32) || 'acme';
-  const name = subdomain === 'acme' ? 'Acme' : subdomain.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  const subdomain = String(req.query.subdomain || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32) || 'acme';
+  const name = subdomain.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   res.render('auth/create-organization', { title: 'Create your organization · J-Brixa', email: demo.currentUser.email, subdomain, name });
 });
 router.post('/sign-up/organization', (req, res) => res.redirect('/home')); // TODO: create the org
 
 /* ------------------------------------------------------------ App pages */
-router.get('/home', (req, res) =>
-  res.render('app/home', shell({
-    title: 'Home · Acme', active: 'home', crumbs: ['Acme', 'Home'],
-    notificationsOpen: req.query.notifications === 'open', // /home?notifications=open shows the panel as in the Figma frame
-    dashboard: demo.dashboard,
-  }))
-);
+const appPages = [
+  { path: '/home', view: 'home', active: 'home', title: `Home · ${ORG}`, crumbs: [ORG, 'Home'], data: { dashboard: demo.dashboard } },
+  { path: '/board', view: 'board', active: 'board', title: `Board · ${PROJECT}`, crumbs: [ORG, PROJECT, 'Board'], data: { board: demo.board } },
+  { path: '/backlog', view: 'backlog', active: 'backlog', title: `Backlog · ${PROJECT}`, crumbs: [ORG, PROJECT, 'Backlog'], data: { backlog: demo.backlog } },
+  { path: '/issues', view: 'issues', active: 'issues', title: `Issues · ${PROJECT}`, crumbs: [ORG, PROJECT, 'Issues'], data: { issues: demo.issueList, project: demo.board.project } },
+  { path: '/roadmap', view: 'roadmap', active: 'roadmap', title: `Roadmap · ${PROJECT}`, crumbs: [ORG, PROJECT, 'Roadmap'], data: { roadmap: demo.roadmap } },
+  { path: '/members', view: 'members', active: 'members', title: `Members · ${ORG}`, crumbs: [ORG, 'Organization', 'Members'], data: { members: demo.members } },
+  { path: '/account/notifications', view: 'account', active: null, title: 'Notifications · Your account', crumbs: [ORG, 'Your account', 'Notifications'], data: { account: demo.account } },
+  { path: '/settings/security', view: 'security', active: 'security', title: `Security and audit · ${ORG}`, crumbs: [ORG, 'Organization', 'Security and audit'], data: { security: demo.security } },
+  { path: '/settings/developer', view: 'developer', active: 'developer', title: `Developer · ${ORG}`, crumbs: [ORG, 'Organization', 'Developer'], data: { developer: demo.developer } },
+];
 
-router.get('/board', (req, res) =>
-  res.render('app/board', shell({
-    title: 'Board · Website relaunch', active: 'board', crumbs: ['Acme', 'Website relaunch', 'Board'],
-    board: demo.board,
-  }))
-);
+/* Screens whose Figma frames are still empty: render a placeholder inside the app shell. */
+const placeholders = [
+  { path: '/agents', active: 'agents', name: 'Agents', crumb: PROJECT, blurb: 'Org-wide view of every AI agent, what it is working on and its usage.' },
+  { path: '/settings/agents', active: 'agent-controls', name: 'AI agent controls', crumb: 'Organization', blurb: 'Turn agents on, choose which repos they can use and set monthly limits.' },
+  { path: '/settings/sso', active: 'sso', name: 'SSO and domain', crumb: 'Organization', blurb: 'Single sign-on with Okta or Azure AD, and a custom domain for your organization.' },
+];
+placeholders.forEach((p) => appPages.push({
+  path: p.path, view: 'placeholder', active: p.active, title: `${p.name} · ${ORG}`, crumbs: [ORG, p.crumb, p.name], data: { placeholder: p },
+}));
 
-router.get('/backlog', (req, res) =>
-  res.render('app/backlog', shell({
-    title: 'Backlog · Website relaunch', active: 'backlog', crumbs: ['Acme', 'Website relaunch', 'Backlog'],
-    backlog: demo.backlog,
-  }))
-);
-
-router.get('/issues', (req, res) =>
-  res.render('app/issues', shell({
-    title: 'Issues · Website relaunch', active: 'issues', crumbs: ['Acme', 'Website relaunch', 'Issues'],
-    issues: demo.issueList, board: demo.board,
-  }))
-);
+appPages.forEach(({ path, view, data, ...page }) => {
+  router.get(path, (req, res) =>
+    res.render(`app/${view}`, shell({
+      ...page, ...data,
+      notificationsOpen: req.query.notifications === 'open', // e.g. /home?notifications=open shows the panel as in the Figma frame
+    }))
+  );
+});
 
 router.get('/issues/:key', (req, res, next) => {
   const issue = demo.issues[req.params.key.toUpperCase()];
   if (!issue) return next();
   res.render(`app/${issue.view}`, shell({
-    title: `${issue.key} ${issue.title}`, active: 'issues', crumbs: ['Acme', 'Website relaunch', issue.key],
+    title: `${issue.key} ${issue.title}`, active: 'issues', crumbs: [ORG, PROJECT, issue.key],
     issue,
   }));
-});
-
-router.get('/roadmap', (req, res) =>
-  res.render('app/roadmap', shell({
-    title: 'Roadmap · Website relaunch', active: 'roadmap', crumbs: ['Acme', 'Website relaunch', 'Roadmap'],
-    roadmap: demo.roadmap,
-  }))
-);
-
-router.get('/members', (req, res) =>
-  res.render('app/members', shell({
-    title: 'Members · Acme', active: 'members', crumbs: ['Acme', 'Organization', 'Members'],
-    members: demo.members,
-  }))
-);
-
-router.get('/account/notifications', (req, res) =>
-  res.render('app/account', shell({
-    title: 'Notifications · Your account', active: null, crumbs: ['Acme', 'Your account', 'Notifications'],
-    account: demo.account,
-  }))
-);
-
-router.get('/settings/security', (req, res) =>
-  res.render('app/security', shell({
-    title: 'Security and audit · Acme', active: 'security', crumbs: ['Acme', 'Organization', 'Security and audit'],
-    security: demo.security, org: demo.org,
-  }))
-);
-
-router.get('/settings/developer', (req, res) =>
-  res.render('app/developer', shell({
-    title: 'Developer · Acme', active: 'developer', crumbs: ['Acme', 'Organization', 'Developer'],
-    developer: demo.developer,
-  }))
-);
-
-/* Screens whose Figma frames are still empty: render a placeholder inside the app shell. */
-const placeholders = {
-  '/agents': { active: 'agents', name: 'Agents', crumb: 'Website relaunch', blurb: 'Org-wide view of every AI agent, what it is working on and its usage.' },
-  '/settings/agents': { active: 'agent-controls', name: 'AI agent controls', crumb: 'Organization', blurb: 'Turn agents on, choose which repos they can use and set monthly limits.' },
-  '/settings/sso': { active: 'sso', name: 'SSO and domain', crumb: 'Organization', blurb: 'Single sign-on with Okta or Azure AD, and a custom domain for your organization.' },
-};
-Object.entries(placeholders).forEach(([path, p]) => {
-  router.get(path, (req, res) =>
-    res.render('app/placeholder', shell({ title: `${p.name} · Acme`, active: p.active, crumbs: ['Acme', p.crumb, p.name], placeholder: p }))
-  );
 });
 
 module.exports = router;

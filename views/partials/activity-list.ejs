@@ -1,0 +1,5 @@
+<ul class="activity-list">
+  <% items.forEach(function (a) { %>
+    <li><span class="activity-list__dot"></span><span><b><%= a.who %></b> <%= a.what %></span><span class="muted"><%= a.when %></span></li>
+  <% }) %>
+</ul>

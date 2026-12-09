@@ -4,6 +4,19 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  /** Mark one item of a group active (tabs, segmented controls, lists). */
+  const selectOne = (items, chosen) => items.forEach((x) => x.classList.toggle('is-active', x === chosen));
+  /** Shared dragstart setup for board cards and backlog rows. */
+  const startDrag = (e, el) => {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', '');
+    requestAnimationFrame(() => el.classList.add('is-dragging'));
+  };
+  /** First item in `container` whose vertical midpoint is below the pointer. */
+  const itemAfter = (container, sel, y) =>
+    $$(`${sel}:not(.is-dragging)`, container).find((el) => { const r = el.getBoundingClientRect(); return y < r.top + r.height / 2; });
+  const app = $('[data-app]');
 
   /* ---------- Toast ---------- */
   const toastEl = $('[data-toast]');
@@ -28,7 +41,7 @@
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
         toast('Copied to clipboard');
-      } catch (err) {
+      } catch {
         toast('Copy failed — select the text instead');
       }
     })
@@ -60,7 +73,6 @@
     if (e.key === 'Escape') {
       $$('[data-dropdown]').forEach(closeDropdown);
       closeStatusMenu();
-      const app = $('[data-app]');
       if (app) app.classList.remove('is-nav-open');
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -83,7 +95,6 @@
   }
 
   /* ---------- Mobile navigation ---------- */
-  const app = $('[data-app]');
   const navToggle = $('[data-nav-toggle]');
   if (app && navToggle) {
     navToggle.addEventListener('click', (e) => { e.stopPropagation(); app.classList.toggle('is-nav-open'); });
@@ -97,7 +108,8 @@
     const tabs = $$('[data-tab]', group);
     tabs.forEach((tab) =>
       tab.addEventListener('click', () => {
-        tabs.forEach((t) => { t.classList.toggle('is-active', t === tab); t.setAttribute('aria-selected', String(t === tab)); });
+        selectOne(tabs, tab);
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
         $$('[data-panel]', group).forEach((p) => { p.hidden = p.dataset.panel !== tab.dataset.tab; });
       })
     );
@@ -105,14 +117,13 @@
   // Visual-only tab rows (no panels), e.g. the notification panel filter
   $$('.tabs:not([data-tabs] .tabs)').forEach((row) => {
     const tabs = $$('button.tab', row);
-    if (!tabs.length || tabs.some((t) => t.dataset.tab)) return;
-    tabs.forEach((t) => t.addEventListener('click', () => tabs.forEach((x) => x.classList.toggle('is-active', x === t))));
+    tabs.forEach((t) => t.addEventListener('click', () => selectOne(tabs, t)));
   });
 
   /* ---------- Segmented controls & toggle chips ---------- */
   $$('[data-segmented]').forEach((seg) => {
     const items = $$('.segmented__item', seg);
-    items.forEach((it) => it.addEventListener('click', () => items.forEach((x) => x.classList.toggle('is-active', x === it))));
+    items.forEach((it) => it.addEventListener('click', () => selectOne(items, it)));
   });
   $$('[data-toggle-active]').forEach((chip) => chip.addEventListener('click', () => chip.classList.toggle('is-active')));
 
@@ -148,65 +159,59 @@
   });
   document.addEventListener('click', closeStatusMenu);
 
-  /* ---------- Board: drag cards between columns + filter ---------- */
+  /* ---------- Filter inputs: data-filter="<row selector>" hides rows by data-search-text ---------- */
+  $$('[data-filter]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      $$(input.dataset.filter).forEach((r) => { r.hidden = q && !r.dataset.searchText.includes(q); });
+    });
+  });
+
+  /* ---------- Board: drag cards between columns ---------- */
   const board = $('[data-board]');
   if (board) {
     let dragged = null;
+    let overCol = null;
+    const columns = $$('[data-column]', board);
     const updateCounts = () =>
-      $$('[data-column]', board).forEach((col) => {
-        const n = $$('[data-card]', col).length;
+      columns.forEach((col) => {
         const c = $('[data-count]', col);
-        if (c) c.textContent = n;
+        if (c) c.textContent = $$('[data-card]', col).length;
       });
 
     $$('[data-card]', board).forEach((card) => {
       card.addEventListener('dragstart', (e) => {
         dragged = card;
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', '');
-        requestAnimationFrame(() => card.classList.add('is-dragging'));
+        startDrag(e, card);
         board.classList.add('is-dragging');
       });
       card.addEventListener('dragend', () => {
         card.classList.remove('is-dragging');
         board.classList.remove('is-dragging');
-        $$('.board-col', board).forEach((c) => c.classList.remove('is-over'));
-        dragged = null;
+        columns.forEach((c) => c.classList.remove('is-over'));
+        dragged = overCol = null;
         updateCounts();
       });
     });
 
-    $$('[data-column]', board).forEach((col) => {
+    columns.forEach((col) => {
       const zone = $('[data-dropzone]', col);
+      const hint = $('.drop-hint', zone);
       col.addEventListener('dragover', (e) => {
         if (!dragged) return;
         e.preventDefault();
-        $$('.board-col', board).forEach((c) => c.classList.toggle('is-over', c === col));
-        const after = $$('[data-card]:not(.is-dragging)', zone).find((c) => e.clientY < c.getBoundingClientRect().top + c.offsetHeight / 2);
-        const hint = $('.drop-hint', zone);
-        zone.insertBefore(dragged, after || hint);
+        if (overCol !== col) {
+          columns.forEach((c) => c.classList.toggle('is-over', c === col));
+          overCol = col;
+        }
+        // dragover fires continuously; only move the card when its slot actually changes
+        const ref = itemAfter(zone, '[data-card]', e.clientY) || hint;
+        if (dragged.parentElement !== zone || dragged.nextElementSibling !== ref) zone.insertBefore(dragged, ref);
       });
       col.addEventListener('drop', (e) => {
         e.preventDefault();
         if (dragged) toast(`${$('.key', dragged).textContent} moved to ${$('.board-col__title', col).textContent}`);
       });
-    });
-
-    const filter = $('[data-board-filter]');
-    if (filter) {
-      filter.addEventListener('input', () => {
-        const q = filter.value.trim().toLowerCase();
-        $$('[data-card]', board).forEach((c) => { c.hidden = q && !c.dataset.searchText.includes(q); });
-      });
-    }
-  }
-
-  /* ---------- Issues list filter ---------- */
-  const listFilter = $('[data-list-filter]');
-  if (listFilter) {
-    listFilter.addEventListener('input', () => {
-      const q = listFilter.value.trim().toLowerCase();
-      $$('[data-list-row]').forEach((r) => { r.hidden = q && !r.dataset.searchText.includes(q); });
     });
   }
 
@@ -214,30 +219,28 @@
   const backlog = $('[data-backlog]');
   if (backlog) {
     let row = null;
-    const clearMarks = () => $$('.drop-before', backlog).forEach((r) => r.classList.remove('drop-before'));
+    let mark = null;
+    const setMark = (target) => {
+      if (target === mark) return;
+      if (mark) mark.classList.remove('drop-before');
+      if (target) target.classList.add('drop-before');
+      mark = target;
+    };
     $$('[data-row]', backlog).forEach((r) => {
-      r.addEventListener('dragstart', (e) => {
-        row = r;
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', '');
-        requestAnimationFrame(() => r.classList.add('is-dragging'));
-      });
-      r.addEventListener('dragend', () => { r.classList.remove('is-dragging'); clearMarks(); row = null; });
+      r.addEventListener('dragstart', (e) => { row = r; startDrag(e, r); });
+      r.addEventListener('dragend', () => { r.classList.remove('is-dragging'); setMark(null); row = null; });
     });
     $$('[data-sortable]', backlog).forEach((list) => {
       list.addEventListener('dragover', (e) => {
         if (!row) return;
         e.preventDefault();
-        const target = $$('[data-row]:not(.is-dragging)', list).find((r) => e.clientY < r.getBoundingClientRect().top + r.offsetHeight / 2);
-        clearMarks();
-        if (target) target.classList.add('drop-before');
+        setMark(itemAfter(list, '[data-row]', e.clientY) || null);
       });
       list.addEventListener('drop', (e) => {
         e.preventDefault();
         if (!row) return;
-        const target = $('.drop-before', list);
-        list.insertBefore(row, target || null);
-        clearMarks();
+        list.insertBefore(row, mark && mark.parentElement === list ? mark : null);
+        setMark(null);
       });
     });
 
@@ -248,9 +251,7 @@
         collapse.setAttribute('aria-label', collapsed ? 'Expand epics panel' : 'Collapse epics panel');
       });
     }
-    $$('.epics-list__item', backlog).forEach((item, _, all) =>
-      item.addEventListener('click', () => all.forEach((x) => x.classList.toggle('is-active', x === item)))
-    );
+    $$('.epics-list__item', backlog).forEach((item, _, all) => item.addEventListener('click', () => selectOne(all, item)));
   }
 
   /* ---------- Checklist progress ---------- */
@@ -283,10 +284,10 @@
     ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove('is-over'); }));
     zone.addEventListener('drop', (e) => {
       const n = e.dataTransfer.files.length;
-      if (n) toast(`${n} file${n > 1 ? 's' : ''} ready to upload`);
+      if (n) toast(`${plural(n, 'file')} ready to upload`);
     });
     const input = $('input[type=file]', zone);
-    if (input) input.addEventListener('change', () => input.files.length && toast(`${input.files.length} file(s) ready to upload`));
+    if (input) input.addEventListener('change', () => input.files.length && toast(`${plural(input.files.length, 'file')} ready to upload`));
   });
 
   /* ---------- @mentions ---------- */
@@ -389,7 +390,7 @@
       e.preventDefault();
       const n = $$('.token', invite).length;
       if (!n) return toast('Add at least one email');
-      toast(`${n} invite${n > 1 ? 's' : ''} sent`);
+      toast(`${plural(n, 'invite')} sent`);
       $$('.token', invite).forEach((t) => t.remove());
     });
   }
@@ -426,7 +427,7 @@
           if (data.name !== sub.value.trim().toLowerCase()) return; // stale
           status.className = `subdomain-status ${data.available ? 'is-ok' : 'is-bad'}`;
           text.textContent = data.reason;
-        } catch (err) {
+        } catch {
           status.className = 'subdomain-status is-bad';
           text.textContent = 'Could not check right now';
         }
@@ -459,6 +460,4 @@
 
   /* ---------- Placeholder links ---------- */
   $$('a[href="#"]:not([data-toast-msg])').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
-  const newIssue = $('[data-new-issue]');
-  if (newIssue) newIssue.addEventListener('click', () => toast('Hook “New issue” up to your create-issue form'));
 })();

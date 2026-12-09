@@ -2,8 +2,6 @@ const express = require('express');
 const mountJBrixaUI = require('./src/mount');
 
 const app = express();
-app.set('view engine', 'ejs');
-
 mountJBrixaUI(app);
 
 // Anything the UI routes didn't handle
