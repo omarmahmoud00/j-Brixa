@@ -5,7 +5,9 @@
   "main": "src/mount.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "lint": "eslint .",
+    "test": "node --test"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -15,5 +17,10 @@
   "private": true,
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0"
   }
 }
