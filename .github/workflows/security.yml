@@ -72,3 +72,5 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+          # npm, corepack and yarn ship in the node base image but are never run (CMD is `node server.js`)
+          skip-dirs: /usr/local/lib/node_modules,/opt/yarn-v1.22.22
