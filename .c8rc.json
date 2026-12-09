@@ -1,4 +1,5 @@
 {
+  "check-coverage": true,
   "all": true,
   "include": ["server.js", "src/**/*.js"],
   "exclude": ["test/**", "public/**", "eslint.config.js"],
