@@ -13,6 +13,15 @@ npm run dev        # http://localhost:3000  (restarts on file changes)
 
 Requires Node 18+.
 
+### Docker
+
+```bash
+docker compose up --build                  # production image on http://localhost:3000
+docker compose --profile dev up dev        # hot-reload dev server with the source mounted
+```
+
+Set `PORT` (shell or `.env`) to use a different port.
+
 ## Screens and routes
 
 | Route | Screen | Figma frame |
