@@ -117,6 +117,7 @@
   // Visual-only tab rows (no panels), e.g. the notification panel filter
   $$('.tabs:not([data-tabs] .tabs)').forEach((row) => {
     const tabs = $$('button.tab', row);
+    if (!tabs.length || tabs.some((t) => t.dataset.tab)) return;
     tabs.forEach((t) => t.addEventListener('click', () => selectOne(tabs, t)));
   });
 

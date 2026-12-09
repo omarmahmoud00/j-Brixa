@@ -64,16 +64,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      # Reuses the layer cache written by the CI workflow's Docker build
-      - name: Build image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          load: true
-          push: false
-          tags: j-brixa:scan
-          cache-from: type=gha
+      - run: docker build -t j-brixa:scan .
       - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: j-brixa:scan

@@ -45,3 +45,9 @@ test('subdomain check: reserved and taken names are rejected', async () => {
     assert.equal(body.available, false, name);
   }
 });
+
+test('?notifications=open opens the panel on /home only', async () => {
+  const open = /aria-expanded="true"/;
+  assert.match(await (await fetch(`${base}/home?notifications=open`)).text(), open);
+  assert.doesNotMatch(await (await fetch(`${base}/board?notifications=open`)).text(), open);
+});

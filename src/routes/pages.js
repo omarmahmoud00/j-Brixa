@@ -32,6 +32,10 @@ router.get('/sign-up/organization', (req, res) => {
 router.post('/sign-up/organization', (req, res) => res.redirect('/home')); // TODO: create the org
 
 /* ------------------------------------------------------------ App pages */
+const placeholderPage = (p) => ({
+  path: p.path, view: 'placeholder', active: p.active, title: `${p.name} · ${ORG}`, crumbs: [ORG, p.crumb, p.name], data: { placeholder: p },
+});
+
 const appPages = [
   { path: '/home', view: 'home', active: 'home', title: `Home · ${ORG}`, crumbs: [ORG, 'Home'], data: { dashboard: demo.dashboard } },
   { path: '/board', view: 'board', active: 'board', title: `Board · ${PROJECT}`, crumbs: [ORG, PROJECT, 'Board'], data: { board: demo.board } },
@@ -42,23 +46,18 @@ const appPages = [
   { path: '/account/notifications', view: 'account', active: null, title: 'Notifications · Your account', crumbs: [ORG, 'Your account', 'Notifications'], data: { account: demo.account } },
   { path: '/settings/security', view: 'security', active: 'security', title: `Security and audit · ${ORG}`, crumbs: [ORG, 'Organization', 'Security and audit'], data: { security: demo.security } },
   { path: '/settings/developer', view: 'developer', active: 'developer', title: `Developer · ${ORG}`, crumbs: [ORG, 'Organization', 'Developer'], data: { developer: demo.developer } },
+  // Screens whose Figma frames are still empty: render a placeholder inside the app shell.
+  placeholderPage({ path: '/agents', active: 'agents', name: 'Agents', crumb: PROJECT, blurb: 'Org-wide view of every AI agent, what it is working on and its usage.' }),
+  placeholderPage({ path: '/settings/agents', active: 'agent-controls', name: 'AI agent controls', crumb: 'Organization', blurb: 'Turn agents on, choose which repos they can use and set monthly limits.' }),
+  placeholderPage({ path: '/settings/sso', active: 'sso', name: 'SSO and domain', crumb: 'Organization', blurb: 'Single sign-on with Okta or Azure AD, and a custom domain for your organization.' }),
 ];
-
-/* Screens whose Figma frames are still empty: render a placeholder inside the app shell. */
-const placeholders = [
-  { path: '/agents', active: 'agents', name: 'Agents', crumb: PROJECT, blurb: 'Org-wide view of every AI agent, what it is working on and its usage.' },
-  { path: '/settings/agents', active: 'agent-controls', name: 'AI agent controls', crumb: 'Organization', blurb: 'Turn agents on, choose which repos they can use and set monthly limits.' },
-  { path: '/settings/sso', active: 'sso', name: 'SSO and domain', crumb: 'Organization', blurb: 'Single sign-on with Okta or Azure AD, and a custom domain for your organization.' },
-];
-placeholders.forEach((p) => appPages.push({
-  path: p.path, view: 'placeholder', active: p.active, title: `${p.name} · ${ORG}`, crumbs: [ORG, p.crumb, p.name], data: { placeholder: p },
-}));
 
 appPages.forEach(({ path, view, data, ...page }) => {
   router.get(path, (req, res) =>
     res.render(`app/${view}`, shell({
       ...page, ...data,
-      notificationsOpen: req.query.notifications === 'open', // e.g. /home?notifications=open shows the panel as in the Figma frame
+      // only /home honours this, e.g. /home?notifications=open shows the panel as in the Figma frame
+      notificationsOpen: path === '/home' && req.query.notifications === 'open',
     }))
   );
 });
