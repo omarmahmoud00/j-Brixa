@@ -164,7 +164,7 @@
   $$('[data-filter]').forEach((input) => {
     input.addEventListener('input', () => {
       const q = input.value.trim().toLowerCase();
-      $$(input.dataset.filter).forEach((r) => { r.hidden = q && !r.dataset.searchText.includes(q); });
+      $$(input.dataset.filter).forEach((r) => { r.hidden = q && !(r.dataset.searchText || '').includes(q); });
     });
   });
 
@@ -197,6 +197,7 @@
 
     columns.forEach((col) => {
       const zone = $('[data-dropzone]', col);
+      if (!zone) return;
       const hint = $('.drop-hint', zone);
       col.addEventListener('dragover', (e) => {
         if (!dragged) return;

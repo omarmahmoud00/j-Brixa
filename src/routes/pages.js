@@ -37,7 +37,8 @@ const placeholderPage = (p) => ({
 });
 
 const appPages = [
-  { path: '/home', view: 'home', active: 'home', title: `Home · ${ORG}`, crumbs: [ORG, 'Home'], data: { dashboard: demo.dashboard } },
+  // notifications: honours ?notifications=open, e.g. /home?notifications=open shows the panel as in the Figma frame
+  { path: '/home', view: 'home', active: 'home', title: `Home · ${ORG}`, crumbs: [ORG, 'Home'], notifications: true, data: { dashboard: demo.dashboard } },
   { path: '/board', view: 'board', active: 'board', title: `Board · ${PROJECT}`, crumbs: [ORG, PROJECT, 'Board'], data: { board: demo.board } },
   { path: '/backlog', view: 'backlog', active: 'backlog', title: `Backlog · ${PROJECT}`, crumbs: [ORG, PROJECT, 'Backlog'], data: { backlog: demo.backlog } },
   { path: '/issues', view: 'issues', active: 'issues', title: `Issues · ${PROJECT}`, crumbs: [ORG, PROJECT, 'Issues'], data: { issues: demo.issueList, project: demo.board.project } },
@@ -52,12 +53,11 @@ const appPages = [
   placeholderPage({ path: '/settings/sso', active: 'sso', name: 'SSO and domain', crumb: 'Organization', blurb: 'Single sign-on with Okta or Azure AD, and a custom domain for your organization.' }),
 ];
 
-appPages.forEach(({ path, view, data, ...page }) => {
+appPages.forEach(({ path, view, data, notifications, ...page }) => {
   router.get(path, (req, res) =>
     res.render(`app/${view}`, shell({
       ...page, ...data,
-      // only /home honours this, e.g. /home?notifications=open shows the panel as in the Figma frame
-      notificationsOpen: path === '/home' && req.query.notifications === 'open',
+      notificationsOpen: Boolean(notifications) && req.query.notifications === 'open',
     }))
   );
 });

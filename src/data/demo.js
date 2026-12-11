@@ -151,8 +151,8 @@ const issues = {
     activity: [
       { actor: people.github, who: 'GitHub', html: 'linked pull request #42', when: '40 min' },
       { actor: people.jbrixa, who: 'J-Brixa', html: 'moved status to In Review (PR opened)', when: '40 min' },
-      { actor: people.github, who: 'Omar', html: 'pushed 3 commits to <code>acme-123-add-validation</code>', when: '1 h' },
-      { actor: people.github, who: 'Omar', html: 'created branch <code>acme-123-add-validation</code>', when: '3 h' },
+      { actor: { ...people.github, fullName: 'Omar via GitHub' }, who: 'Omar', html: 'pushed 3 commits to <code>acme-123-add-validation</code>', when: '1 h' },
+      { actor: { ...people.github, fullName: 'Omar via GitHub' }, who: 'Omar', html: 'created branch <code>acme-123-add-validation</code>', when: '3 h' },
       { actor: people.sara, who: 'Sara', html: 'linked as blocked by <code>ACME-119</code>', when: '1 d' },
     ],
     dev: {
