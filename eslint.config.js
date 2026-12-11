@@ -14,7 +14,7 @@ module.exports = [
   },
   {
     files: ['**/*.js'],
-    ignores: ['public/'],
+    ignores: ['public/**'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',

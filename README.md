@@ -11,7 +11,7 @@ npm run dev        # http://localhost:3000  (restarts on file changes)
 # or: npm start
 ```
 
-Requires Node 18+.
+Requires Node 20.19+ (or 22.13+ / 24+).
 
 ### Docker
 
